@@ -31,6 +31,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: native/ssh/go.mod
+          cache-dependency-path: native/ssh/go.sum
+      - name: Ensure CocoaPods is available
+        run: |
+          if ! command -v pod >/dev/null 2>&1; then brew install cocoapods; fi
       - name: Toolchain inventory
         run: |
           uname -m
