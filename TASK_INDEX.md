@@ -1,0 +1,20 @@
+# Task index
+
+Status: implemented means code present, not verified; blocked means external prerequisite. Continue only after dependencies are verified.
+
+| ID | Task | Dependencies | State |
+|---|---|---|---|
+| F001 | Migrate overlay to independent fork | — | implemented |
+| F002 | Resolve 11 prior harness failures and pass full regression | F001 | implemented |
+| F003 | Native iOS simulator and device compilation | F002 | in_progress |
+| F004 | Unsigned IPA packaging and artifact validation | F003 | pending |
+| F005 | Verify signed installation and original features on iPhone | F004 | blocked |
+| F006 | Audit Arabic shaping/RTL and add regression fixtures | F002 | pending |
+| F007 | Implement Arabic layout and Slides bitmap fidelity | F006 | pending |
+| F008 | Investigate actual per-eye routing and capability handshake | F002 | pending |
+| F009 | Implement safe opt-in per-eye presentation and recovery | F008 | pending |
+| F010 | Depth and brightness controls with validated ranges | F009 | pending |
+| F011 | Integrate Slides external presenter input | F007, F009 | pending |
+| F012 | Native app runtime feasibility and bounded lifecycle | F009 | pending |
+| F013 | Capture/audio/RPC extensions with privacy controls | F002 | pending |
+| F014 | Physical acceptance and verified stock recovery | F005, F009 | blocked |

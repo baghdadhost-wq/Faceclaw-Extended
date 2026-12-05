@@ -7,6 +7,8 @@ import { type CompassEvent } from "./compass-types";
 import { type ImuReading } from "./imu-types";
 import { fromData, toData } from "./kotlin-data";
 import { previewPixels } from "./ios-graphics";
+import { cropForPng } from "../graphics/extended-capture";
+declare const FaceclawKitIosProtocol: any;
 import { iosBluetooth } from "./ios-bluetooth";
 
 export type { FirmwareInfo };
@@ -589,10 +591,17 @@ export class FaceclawCommunicatorBridge {
     return previewPixels(fromData(frame.pixels), width, height, green, crop);
   }
 
-  /** Save the current composite as a 4-bit grayscale PNG under Documents; returns the path (empty if none). Cropping is not supported on iOS. */
+  /** Save the current composite as a 4-bit grayscale PNG under Documents; returns the path (empty if none). Optional crop is from a single companion composite snapshot. */
   saveScreenshot(crop?: { x: number; y: number; width: number; height: number }): string {
-    if (crop) return "";
-    const png = this.communicator.screenshotPng();
+    let png;
+    if (crop) {
+      const frame = this.communicator.previewComposite();
+      if (!frame) return "";
+      const gray = cropForPng(fromData(frame.pixels), Number(frame.width), Number(frame.height), crop);
+      png = FaceclawKitIosProtocol.new().pngDataWidthHeight(toData(gray), crop.width, crop.height);
+    } else {
+      png = this.communicator.screenshotPng();
+    }
     if (!png) return "";
     const target = path.join(knownFolders.documents().path, `screen-${timestamp()}.png`);
     File.fromPath(target).writeSync(png);

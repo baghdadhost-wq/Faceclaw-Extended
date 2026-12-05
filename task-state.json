@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "version": "1.7-alpha",
+  "upstream": "9d8d25092fed24c700c5b55da09f3251a8a2090e",
+  "simulator": {
+    "repository": "baghdadhost-wq/G2-Virtual-Lab",
+    "revision": "a42b4f731425508443cc77158461e3ac70a113d8"
+  },
+  "tasks": [
+    {
+      "id": "F001",
+      "title": "Migrate overlay to independent fork",
+      "depends": [],
+      "status": "implemented"
+    },
+    {
+      "id": "F002",
+      "title": "Resolve 11 prior harness failures and pass full regression",
+      "depends": [
+        "F001"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "F003",
+      "title": "Native iOS simulator and device compilation",
+      "depends": [
+        "F002"
+      ],
+      "status": "in_progress"
+    },
+    {
+      "id": "F004",
+      "title": "Unsigned IPA packaging and artifact validation",
+      "depends": [
+        "F003"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "F005",
+      "title": "Verify signed installation and original features on iPhone",
+      "depends": [
+        "F004"
+      ],
+      "status": "blocked"
+    },
+    {
+      "id": "F006",
+      "title": "Audit Arabic shaping/RTL and add regression fixtures",
+      "depends": [
+        "F002"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "F007",
+      "title": "Implement Arabic layout and Slides bitmap fidelity",
+      "depends": [
+        "F006"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "F008",
+      "title": "Investigate actual per-eye routing and capability handshake",
+      "depends": [
+        "F002"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "F009",
+      "title": "Implement safe opt-in per-eye presentation and recovery",
+      "depends": [
+        "F008"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "F010",
+      "title": "Depth and brightness controls with validated ranges",
+      "depends": [
+        "F009"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "F011",
+      "title": "Integrate Slides external presenter input",
+      "depends": [
+        "F007",
+        "F009"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "F012",
+      "title": "Native app runtime feasibility and bounded lifecycle",
+      "depends": [
+        "F009"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "F013",
+      "title": "Capture/audio/RPC extensions with privacy controls",
+      "depends": [
+        "F002"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "F014",
+      "title": "Physical acceptance and verified stock recovery",
+      "depends": [
+        "F005",
+        "F009"
+      ],
+      "status": "blocked"
+    }
+  ],
+  "notes": "Prior overlay 11 new cases passed; 11 original tests failed due to missing import in fixture. Current fork CI unverified. No physical hardware."
+}

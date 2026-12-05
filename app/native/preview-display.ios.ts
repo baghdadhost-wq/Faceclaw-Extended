@@ -3,6 +3,7 @@ import { SurfaceCompositor } from "../graphics/surface-compositor.ios";
 import { G2_LENS_WIDTH, G2_LENS_HEIGHT } from "../graphics/image";
 import { previewPixels } from "./ios-graphics";
 import { toData } from "./kotlin-data";
+import { cropForPng } from "../graphics/extended-capture";
 import type { FaceclawCommunicatorBridge, SurfaceOptions } from "./faceclaw-communicator.ios";
 
 declare const FaceclawKitIosProtocol: any;
@@ -156,10 +157,12 @@ export class PreviewDisplayTarget implements DisplayTarget {
     return previewPixels(this.compositor.composite(), this.compositor.width, this.compositor.height, green, crop);
   }
 
-  /** Save the current composite as a 4-bit grayscale PNG under Documents; cropping is not supported on iOS. */
+  /** Save the current composite as a 4-bit grayscale PNG under Documents; optional crop retains black outside the panel. */
   saveScreenshot(crop?: { x: number; y: number; width: number; height: number }): string {
-    if (crop) return "";
-    const png = FaceclawKitIosProtocol.new().pngDataWidthHeight(toData(this.compositor.composite()), this.compositor.width, this.compositor.height);
+    const width = this.compositor.width, height = this.compositor.height;
+    const pixels = this.compositor.composite();
+    const gray = crop ? cropForPng(pixels, width, height, crop) : pixels;
+    const png = FaceclawKitIosProtocol.new().pngDataWidthHeight(toData(gray), crop?.width ?? width, crop?.height ?? height);
     if (!png) return "";
     const target = path.join(knownFolders.documents().path, `screen-${timestamp()}.png`);
     File.fromPath(target).writeSync(png);

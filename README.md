@@ -1,3 +1,11 @@
+# Faceclaw Extended
+
+Independent GPL-3.0 fork of [Faceclaw](https://github.com/jimrandomh/faceclaw), based on `9d8d25092fed24c700c5b55da09f3251a8a2090e`. The upstream app and credits are preserved below. Simulator and firmware qualification remain in [G2-Virtual-Lab](https://github.com/baghdadhost-wq/G2-Virtual-Lab). No vendor firmware, hardware flashing or signing secrets are included in extension changes.
+
+Development: [requirements](MASTER_REQUIREMENTS.md), [tasks](TASK_INDEX.md), [progress](PROGRESS.md), [handoff](HANDOFF.md), [hardware validation](HARDWARE_VALIDATION.md), [iOS build](docs/extended-ios-build.md). v1.7 foundation migrates the explicit iOS companion composite PNG export. Native/device results must be verified separately.
+
+---
+
 # Faceclaw - An unofficial user interface for the Even Realities G2 smart glasses
 
 This is an unofficial user interface for the Even Realities G2 smart glasses.

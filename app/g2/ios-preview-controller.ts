@@ -55,6 +55,7 @@ import { TextViewerLayer } from '../apps/files/text-viewer'
 import { shell, rawInputEventToInputEvent, type ShellWindow } from '../ui/shell/shell'
 import { appViewportRect, isOnSwitcherEdge, sidebarStripVisible, windowEdges, type ScreenRect } from '../ui/shell/geometry'
 import { mirrorToPanelFraction, phonePreviewCrop } from './phone-preview-crop'
+import { captureCompanionPng } from '../graphics/extended-capture'
 import { onAnySettingChanged,
   previewColorSetting, lockScreenEnabledSetting, getBrightnessPreferences, getStringSettingById,
   nightscoutSiteUrlSetting, nightscoutApiTokenSetting, voiceProviderSetting, elevenLabsApiKeySetting,
@@ -330,6 +331,14 @@ export class IosPreviewController {
 
   /** The compositor frames go to: the live session, else the headless preview. */
   private get display(): DisplayTarget | null { return this.communicator ?? this.previewTarget }
+
+  /** Explicit export only; never capture while locked. This is the phone composite, not lens readback. */
+  exportCompanionPng(cropped: boolean): string {
+    return captureCompanionPng(this.active && !this.phoneLocked && !this.glassesLocked, () => {
+      const crop = cropped ? phonePreviewCrop(false, this.glance.screenRect()) : null;
+      return this.display?.saveScreenshot(crop ?? undefined) ?? "";
+    });
+  }
 
   private ensurePreviewDisplay(): void {
     if (this.communicator || this.previewTarget) return

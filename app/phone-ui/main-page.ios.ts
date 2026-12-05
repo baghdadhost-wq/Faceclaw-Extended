@@ -115,6 +115,21 @@ export function createMainPage(): Page {
       }
       page.ios.presentViewControllerAnimatedCompletion(share, true, null)
     } : null)
+    // Explicit opt-in, separate from the original mirror screenshot action.
+    for (const [label, cropped] of [['Export full composite PNG', false], ['Export preview crop PNG', true]] as const) {
+      add(label, () => {
+        try {
+          const file = controller.exportCompanionPng(cropped)
+          if (!file) { void Dialogs.alert({ title: 'Faceclaw', message: 'No unlocked composite available.', okButtonText: 'OK' }); return }
+          const share = UIActivityViewController.alloc().initWithActivityItemsApplicationActivities([NSURL.fileURLWithPath(file)], null)
+          if (share.popoverPresentationController) {
+            share.popoverPresentationController.sourceView = overflow.ios
+            share.popoverPresentationController.sourceRect = overflow.ios.bounds
+          }
+          page.ios.presentViewControllerAnimatedCompletion(share, true, null)
+        } catch (_) { void Dialogs.alert({ title: 'Faceclaw', message: 'Could not export composite PNG.', okButtonText: 'OK' }) }
+      })
+    }
     add('Record screen', null)
     if (configured) add('Uninstall custom firmware', () => {
       void navigateDevicePage('phone-ui/onboarding-flash-page', { mode: 'uninstall', fromOnboarding: false })

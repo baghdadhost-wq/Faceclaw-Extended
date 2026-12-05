@@ -33,6 +33,7 @@
     "../app/apps/terminal/hub-header.ts",
     "../app/g2/ios-peripheral-identity.ts",
     "../app/graphics/image.ts",
+    "../app/graphics/extended-capture.ts",
     "../app/graphics/textwrap.ts",
     "../app/graphics/rtl-text.ts",
     "../app/graphics/lvgl-wrap.ts",

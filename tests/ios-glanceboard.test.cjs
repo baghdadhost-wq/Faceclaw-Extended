@@ -170,6 +170,7 @@ function fixture() {
     './glance-host': { GlanceHost }, './events': events,
     // Whole-panel mirror: the pixel assertions below index the full 640x480 preview.
     './phone-preview-crop': { phonePreviewCrop: () => null, mirrorToPanelFraction: (_crop, nx, ny) => ({ nx, ny }) },
+    '../graphics/extended-capture': require('../.test-build/app/graphics/extended-capture.js'),
     './lock-screen': { LOCK_SCREEN_SURFACE_ID: 'lock-screen', createLockScreenImage: () => new images.GrayImage(640, 480, 123) },
     './glasses-presence': load('app/g2/glasses-presence.ts', {}),
     './glasses-display-state': require('../.test-build/app/g2/glasses-display-state.js'),
