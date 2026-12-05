@@ -95,7 +95,10 @@ const RLM = 0x200f;
 function isTransparent(cp: number): boolean {
   return (cp >= 0x0610 && cp <= 0x061a) || (cp >= 0x064b && cp <= 0x065f) || cp === 0x0670
     || (cp >= 0x06d6 && cp <= 0x06dc) || (cp >= 0x06df && cp <= 0x06e4) || cp === 0x06e7 || cp === 0x06e8
-    || (cp >= 0x06ea && cp <= 0x06ed);
+    || (cp >= 0x06ea && cp <= 0x06ed)
+    // Arabic Extended-A and Extended-B combining marks (exclude U+08E2, a format character).
+    || (cp >= 0x0897 && cp <= 0x089f) || (cp >= 0x08ca && cp <= 0x08e1)
+    || (cp >= 0x08e3 && cp <= 0x08ff);
 }
 
 /** Whether the letter joins to the letter after it (dual-joining). */
@@ -183,6 +186,11 @@ export function shapeArabic(text: string): string {
 
 type BidiClass = "L" | "R" | "AL" | "EN" | "AN" | "ES" | "ET" | "CS" | "NSM" | "WS" | "ON";
 
+function isHebrewMark(cp: number): boolean {
+  return (cp >= 0x0591 && cp <= 0x05bd) || cp === 0x05bf
+    || (cp >= 0x05c1 && cp <= 0x05c2) || (cp >= 0x05c4 && cp <= 0x05c5) || cp === 0x05c7;
+}
+
 function bidiClass(cp: number): BidiClass {
   if (cp === 0x20 || cp === 0x09 || cp === 0x0c || (cp >= 0x2000 && cp <= 0x200a)) return "WS";
   if (cp >= 0x30 && cp <= 0x39) return "EN";
@@ -192,7 +200,7 @@ function bidiClass(cp: number): BidiClass {
   if (cp === 0x2b || cp === 0x2d) return "ES";
   if (cp === 0x23 || cp === 0x24 || cp === 0x25 || cp === 0xb0 || cp === 0x066a || (cp >= 0x20a0 && cp <= 0x20cf)) return "ET";
   if (cp === 0x2c || cp === 0x2e || cp === 0x2f || cp === 0x3a || cp === 0x060c || cp === 0xa0) return "CS";
-  if (isTransparent(cp) || (cp >= 0x0300 && cp <= 0x036f) || (cp >= 0x0591 && cp <= 0x05bd)) return "NSM";
+  if (isTransparent(cp) || (cp >= 0x0300 && cp <= 0x036f) || isHebrewMark(cp)) return "NSM";
   if (cp === 0x200c || cp === ZWJ) return "ON";
   if (cp === RLM) return "R";
   if (cp === LRM) return "L";

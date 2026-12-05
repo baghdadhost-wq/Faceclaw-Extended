@@ -121,3 +121,21 @@ test('long Arabic scripts avoid variadic argument limits', () => {
   assert.equal(visual.codePointAt(0), 0xfe90);
   assert.equal(visual.codePointAt(visual.length - 1), 0xfe91);
 });
+
+test('extended Arabic combining marks preserve joining and visual clusters', () => {
+  for (const [input, shaped, visual] of [
+    ['ب\u08e3ت', '\ufe91\u08e3\ufe96', '\ufe96\ufe91\u08e3'],
+    ['ب\u08e6ب', '\ufe91\u08e6\ufe90', '\ufe90\ufe91\u08e6'],
+    ['س\u08d4\u064eم', '\ufeb3\u08d4\u064e\ufee2', '\ufee2\ufeb3\u08d4\u064e'],
+    ['ل\u08e3ا', '\ufefb\u08e3', '\ufefb\u08e3'],
+  ]) {
+    assert.equal(shapeArabic(input), shaped);
+    assert.equal(toVisualOrder(shaped), visual);
+  }
+  assert.equal(shapeArabic('ب\u08e2ب'), '\ufe8f\u08e2\ufe8f');
+});
+test('Hebrew dagesh, shin dot and rafe stay on their original bases', () => {
+  assert.equal(toVisualOrder('ש\u05bc\u05c1ל'), 'לש\u05bc\u05c1');
+  assert.equal(toVisualOrder('ב\u05bfת'), 'תב\u05bf');
+  assert.equal(paragraphDirection('\u05bfABC'), 'ltr');
+});

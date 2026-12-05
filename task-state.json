@@ -5,7 +5,7 @@
   "simulator": {
     "repository": "baghdadhost-wq/G2-Virtual-Lab",
     "revision": "a42b4f731425508443cc77158461e3ac70a113d8",
-    "compatibilityRevision": "feb8d13b6c67bafa1ad38dffb2800bcb9439ee3a"
+    "compatibilityRevision": "2fe5843bcc1f6456000e51960348b88363fadad5"
   },
   "tasks": [
     {
@@ -105,12 +105,14 @@
         },
         "headerTests": 3,
         "unicodeGuard": "passed",
-        "scope": "Host regression verified; real font coverage/contextual shaping still pending",
+        "scope": "extended Arabic/Hebrew marks shaping and reordering; six independent new vectors; static bundled font cmap/BDF audit added; fresh tests pending, contextual line shaping and native mark position unresolved",
         "freshRun": 47508831928,
         "freshJob": 145639180489,
         "peerRevision": "c2f29e4c891f44a97ebc50173c0456e9055e2d05",
         "freshPassed": 10,
-        "freshSkipped": 0
+        "freshSkipped": 0,
+        "previousHostRun": 47510008466,
+        "previousHostJob": 145642881670
       }
     },
     {
@@ -234,7 +236,22 @@
           "appProduction": 0,
           "critical": 0
         },
-        "candidateInstall": "npm ci --ignore-scripts passed"
+        "candidateInstall": "npm ci --ignore-scripts passed",
+        "postMergeAudit": {
+          "run": 47510008482,
+          "job": 145642881694,
+          "appAll": 18,
+          "appProduction": 0,
+          "appCritical": 0,
+          "evenhubAll": 5,
+          "evenhubProduction": 0,
+          "statsAll": 0
+        },
+        "postMergeHost": {
+          "run": 47510008466,
+          "job": 145642881670,
+          "conclusion": "success"
+        }
       }
     },
     {
