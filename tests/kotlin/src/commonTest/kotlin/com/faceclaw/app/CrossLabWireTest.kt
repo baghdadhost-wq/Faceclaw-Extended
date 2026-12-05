@@ -27,7 +27,7 @@ class CrossLabWireTest {
                 assertEquals(stream, raw.first()[2].toInt() and 255)
                 """{"mask":$mask,"mtu":$mtu,"stream":$stream,"body":"${body.hex()}","raw":${packetsJson(raw)},"compressed":${packetsJson(compressed)}}"""
             }
-            writeRecordingFixture("cross-wire.json", """{"schema":"faceclaw-cross-wire/1","records":[${records.joinToString(",")}],"ackPolicy":${ackPolicyJson()}}""")
+            writeRecordingFixture("cross-wire.json", """{"schema":"faceclaw-cross-wire/1","records":[${records.joinToString(",")}],"ackPolicy":${ackPolicyJson()},"orderedPolicy":${orderedPolicyJson()}}""")
         } finally {
             transport.close()
         }
@@ -71,5 +71,38 @@ class CrossLabWireTest {
             return """{"required":$required,"stream":71,"size":1,"checksum":$crc,"steps":[$steps]}"""
         }
         return """{"schema":"faceclaw-ack-policy/1","deadlines":[$deadlines],"admission":[$admission],"attempts":[${attempt(3)},${attempt(2)}]}"""
+    }
+
+    /** Export real ordered window outcomes with fixed synthetic IDs, no radio/device data. */
+    private fun orderedPolicyJson(): String {
+        fun message(id: Int, sid: Int, required: Int, mask: Int, retry: Boolean, deadline: Long): OutboundMessage =
+            OutboundMessage("test", "ordered-$id", sid, 0, id, byteArrayOf(28), 3500, 0, true).also {
+                it.cfwRequiredLenses = required
+                it.cfwAckLenses = mask
+                it.cfwRetryPending = retry
+                it.ackDeadlineAtMs = deadline
+            }
+        fun row(id: String, now: Long, headMask: Int, headRetry: Boolean, tailRetry: Boolean, stockOnly: Boolean = false): String {
+            val stock = message(0, 1, 3, 0, false, 1)
+            val messages = if (stockOnly) listOf(stock) else listOf(
+                stock, message(1, CfwTransport.SID, 3, headMask, headRetry, 100),
+                message(2, CfwTransport.SID, 2, 2, tailRetry, 100),
+            )
+            val inputs = messages.joinToString(",") {
+                "[${it.magic},${it.sid},${it.cfwRequiredLenses},${it.cfwAckLenses},${it.cfwRetryPending},${it.ackDeadlineAtMs}]"
+            }
+            val head = CfwMessageWindow.acknowledgedHead(messages)?.magic
+            val replay = CfwMessageWindow.replayWindow(messages, now).joinToString(",") { it.magic.toString() }
+            return """{"id":"$id","now":$now,"messages":[$inputs],"head":$head,"replay":[$replay]}"""
+        }
+        val cases = listOf(
+            row("before-deadline", 99, 0, false, false),
+            row("expired-head", 100, 0, false, false),
+            row("complete-head", 100, 3, false, false),
+            row("tail-nack", 100, 3, false, true),
+            row("head-nack", 100, 3, true, true),
+            row("stock-only", 100, 0, false, false, true),
+        )
+        return """{"schema":"faceclaw-ordered-policy/1","cases":[${cases.joinToString(",")}]}"""
     }
 }

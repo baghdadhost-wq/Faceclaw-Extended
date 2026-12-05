@@ -831,6 +831,36 @@ class GlassesSessionCoreTest {
         }
     }
 
+
+    @Test
+    fun cfwRelayAcknowledgementMatchesIngressArmNotLogicalLens() {
+        val core = Session().core
+        fun msg(stream: Int, left: Boolean, required: Int) = OutboundMessage(
+            "test", "relay-$stream", CfwTransport.SID, 0, stream, byteArrayOf(28), 3500, 0, left
+        ).also { it.cfwRequiredLenses = required }
+        val blocker = msg(70, true, 3)
+        val leftRelay = msg(71, true, 3)
+        val rightRelay = msg(72, false, 1)
+        core.monitor.withLock {
+            for (m in listOf(blocker, leftRelay, rightRelay)) core.inFlightMessages.addLast(m)
+            fun ack(m: OutboundMessage, lens: Int, ingress: String) {
+                core.acceptCfwAcksLocked(ingress, arrayOf(CfwTransport.Ack(false, m.magic, 0, lens, m.message.size, m.cfwChecksum)), 0, byteArrayOf())
+            }
+            ack(leftRelay, 2, RIGHT)
+            assertEquals(0, leftRelay.cfwAckLenses, "wrong ingress must not mutate attempt")
+            ack(leftRelay, 2, LEFT)
+            assertEquals(2, leftRelay.cfwAckLenses, "left ingress may relay right logical ACK")
+            ack(leftRelay, 1, LEFT)
+            assertTrue(leftRelay.isCfwAcked)
+            ack(rightRelay, 1, LEFT)
+            assertEquals(0, rightRelay.cfwAckLenses)
+            ack(rightRelay, 1, RIGHT)
+            assertTrue(rightRelay.isCfwAcked, "right ingress may relay left logical ACK")
+            assertEquals(3, core.inFlightMessages.size, "completed tail must wait for unresolved head")
+            core.inFlightMessages.clear()
+        }
+    }
+
     @Test
     fun cfwAckDeadlinesFollowTheirOwnArmsWritesAndAcks() {
         val core = Session().core

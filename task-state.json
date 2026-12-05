@@ -5,7 +5,7 @@
   "simulator": {
     "repository": "baghdadhost-wq/G2-Virtual-Lab",
     "revision": "a42b4f731425508443cc77158461e3ac70a113d8",
-    "compatibilityRevision": "0c7696b7011533a1052a1a9734e4ae2f1827309c"
+    "compatibilityRevision": "a18f8071312f5e64bd80dee2834f29fb0e53321e"
   },
   "tasks": [
     {
@@ -149,11 +149,11 @@
       "status": "in_progress",
       "evidence": {
         "revision": "caa43939ef77a3524d04cfee1508a14eac9371df",
-        "scope": "production policy differential fixture authored: actual CfwMessageWindow and OutboundMessage outcomes; no ingress relay or hardware proof",
+        "scope": "actual Kotlin ordered window outcome fixture + direct synthetic core relay ingress regression; no physical capability proof",
         "note": "Existing CFW stream ID, messageId=0; relay ingress address is not necessarily lens bit; normal global window 3, small private messages up to 8, progress-based deadlines and ordered replay. Lab independent model intentionally differs; do not enable per-eye controls until matching policy and capability checks verified.",
-        "labRevision": "7d0d771cf4c48438b0606c962ac67d0c5e7d9423",
+        "labRevision": "a18f8071312f5e64bd80dee2834f29fb0e53321e",
         "fixture": "CrossLabWireTest.kt, cross-wire.json ackPolicy",
-        "next": "fresh Kotlin CI comparison, then separate ingress/ordered replay and capability audit",
+        "next": "review fresh cross-suite and core test; firmware capability discovery and opt-in routing still gated",
         "verifiedFresh": {
           "run": 47510994820,
           "job": 145645978359,
