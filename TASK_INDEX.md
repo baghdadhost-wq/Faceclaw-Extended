@@ -5,7 +5,7 @@ Status: implemented means code present, not verified; blocked means external pre
 | ID | Task | Dependencies | State |
 |---|---|---|---|
 | F001 | Migrate overlay to independent fork | — | verified |
-| F002 | Resolve 11 prior harness failures and pass full regression | F001 | in_progress |
+| F002 | Resolve 11 prior harness failures and pass full regression | F001 | verified |
 | F003 | Native iOS simulator and device compilation | F002 | in_progress |
 | F004 | Unsigned IPA packaging and artifact validation | F003 | pending |
 | F005 | Verify signed installation and original features on iPhone | F004 | blocked |

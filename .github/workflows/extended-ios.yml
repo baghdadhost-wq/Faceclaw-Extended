@@ -38,6 +38,17 @@ jobs:
       - name: Ensure CocoaPods is available
         run: |
           if ! command -v pod >/dev/null 2>&1; then brew install cocoapods; fi
+      - name: Select Xcode 26.3 with iOS 26 SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          developer=/Applications/Xcode_26.3.app/Contents/Developer
+          test -d "$developer"
+          sudo xcode-select --switch "$developer"
+          xcodebuild -version
+          sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
+          [[ "$sdk" == 26.* ]]
+          echo "DEVELOPER_DIR=$developer" >> "$GITHUB_ENV"
       - name: Toolchain inventory
         run: |
           uname -m
@@ -53,6 +64,11 @@ jobs:
         run: npm test
       - name: Build Kotlin iOS framework
         run: npm run native:ios
+      - name: Validate exported native snapshot API
+        run: |
+          header="$(find native/kotlin/plugin/platforms/ios/FaceclawKit.xcframework -path '*/Headers/FaceclawKit.h' -print -quit)"
+          test -n "$header"
+          python3 scripts/check-extended-ios-header.py "$header"
       - name: Prepare NativeScript project
         run: npm exec --yes --package=nativescript@9.0.0 -- ns prepare ios
       - name: Verify SVGKit deployment target
@@ -89,3 +105,5 @@ jobs:
           path: dist/Faceclaw-Extended-unsigned.ipa
           if-no-files-found: error
           retention-days: 7
+      - name: Run native iOS simulator tests and device compilation
+        run: npm run test:kotlin:ios

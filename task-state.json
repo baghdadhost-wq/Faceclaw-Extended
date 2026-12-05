@@ -19,22 +19,26 @@
       "depends": [
         "F001"
       ],
-      "status": "in_progress",
+      "status": "verified",
       "evidence": {
-        "run": 47502708911,
-        "job": 145620090213,
-        "tests": 1535,
-        "passed": 1531,
-        "failed": 0,
-        "skipped": 4,
-        "scope": "npm test; Kotlin host regression pending",
+        "run": 47503855109,
+        "revision": "bdddf5ee373045c960f67dd65405523fba00be86",
+        "js": {
+          "job": 145623627730,
+          "tests": 1535,
+          "passed": 1531,
+          "failed": 0,
+          "skipped": 4
+        },
         "kotlin": {
-          "run": 47502865666,
-          "job": 145620575908,
-          "tests": 451,
-          "passed": 450,
-          "failed": 1,
-          "failure": "VoiceCaptureSessionTest.templesThatNeverStreamHandTheCaptureToTheMixedStream line 305"
+          "job": 145623627716,
+          "conclusion": "success"
+        },
+        "evenhub": "success",
+        "stats": "success",
+        "secretScan": {
+          "run": 47503855195,
+          "conclusion": "success"
         }
       }
     },
@@ -46,12 +50,13 @@
       ],
       "status": "in_progress",
       "evidence": {
-        "run": 47502788622,
-        "job": 145620341734,
+        "run": 47503855175,
+        "job": 145623627472,
         "nativeFramework": "passed",
         "prepare": "passed",
+        "svgkitTarget": "passed",
         "deviceBuild": "failed",
-        "reason": "SVGKit iOS 8 deployment target triggers missing libarclite"
+        "reason": "Xcode 16.4 iOS 18.5 SDK lacks SpeechAnalyzer/AnalyzerInput/AssetInstallationRequest/SpeechTranscriber (iOS 26 APIs)"
       }
     },
     {
@@ -153,5 +158,5 @@
       "status": "pending"
     }
   ],
-  "notes": "Fix staged for test clock race and SVGKit minimum deployment target; rerun required. Production audio behavior unchanged. npm ci reported 20 dependency advisories (1 critical); audit scope pending, no forced dependency upgrades."
+  "notes": "F002 verified on bdddf5e; iOS build requires Xcode 26 SDK. Explicit Xcode 26.3 selection, Objective-C bridge preflight and iOS simulator tests added. Rebuild pending; no IPA. Dependency audit F015 pending."
 }
