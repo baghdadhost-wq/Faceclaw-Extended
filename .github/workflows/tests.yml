@@ -32,6 +32,22 @@ jobs:
           java-version: '17'
       - run: npm ci
       - run: npm run test:kotlin
+      - name: Compare fresh Kotlin output with G2 Virtual Lab
+        shell: bash
+        run: |
+          set -euo pipefail
+          peer="$(node -p "require('./lab-peer-pin.json').revision")"
+          [[ "$peer" =~ ^[0-9a-f]{40}$ ]]
+          git init "$RUNNER_TEMP/g2-virtual-lab"
+          git -C "$RUNNER_TEMP/g2-virtual-lab" remote add origin https://github.com/baghdadhost-wq/G2-Virtual-Lab.git
+          git -C "$RUNNER_TEMP/g2-virtual-lab" fetch --depth 1 origin "$peer"
+          git -C "$RUNNER_TEMP/g2-virtual-lab" checkout --detach FETCH_HEAD
+          mkdir -p "$RUNNER_TEMP/fresh-fixtures"
+          for name in opcodes.fcrec.jsonl opcodes.expected.json session.fcrec.jsonl; do
+            cp "tests/kotlin/build/screen-recording-$name" "$RUNNER_TEMP/fresh-fixtures/$name"
+          done
+          test -s tests/kotlin/build/screen-recording-cross-wire.json
+          node "$RUNNER_TEMP/g2-virtual-lab/cross-check.cjs" "$GITHUB_WORKSPACE" "$GITHUB_SHA" "$RUNNER_TEMP/fresh-fixtures" "$GITHUB_WORKSPACE/tests/kotlin/build/screen-recording-cross-wire.json"
 
   # The stats.faceclaw.org server: typecheck, and the tests including the
   # database one against a throwaway Postgres.

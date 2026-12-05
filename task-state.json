@@ -4,7 +4,8 @@
   "upstream": "9d8d25092fed24c700c5b55da09f3251a8a2090e",
   "simulator": {
     "repository": "baghdadhost-wq/G2-Virtual-Lab",
-    "revision": "a42b4f731425508443cc77158461e3ac70a113d8"
+    "revision": "a42b4f731425508443cc77158461e3ac70a113d8",
+    "compatibilityRevision": "be4fb8fe0623d082ba9934675fa2d3b13cdc6fb8"
   },
   "tasks": [
     {
@@ -156,6 +157,15 @@
         "F001"
       ],
       "status": "pending"
+    },
+    {
+      "id": "F016",
+      "title": "Cross-repository compatibility using fresh Kotlin recordings and transport packets",
+      "depends": [
+        "F002"
+      ],
+      "status": "in_progress",
+      "peerRevision": "be4fb8fe0623d082ba9934675fa2d3b13cdc6fb8"
     }
   ],
   "notes": "F002 verified on bdddf5e; iOS build requires Xcode 26 SDK. Explicit Xcode 26.3 selection, Objective-C bridge preflight and iOS simulator tests added. Rebuild pending; no IPA. Dependency audit F015 pending."
