@@ -209,7 +209,10 @@
           "source-map-js 1.2.1 (>=1.2.2 patched)",
           "cross-spawn 7.0.6 dev (>=7.1.1 patched)"
         ],
-        "next": "targeted lockfile candidate generation + registry audit; no automatic merge"
+        "next": "Reconstruct from original using exactly two registry-resolved nodes with unchanged dependency graph; npm ci and full/production audit; no automatic merge",
+        "previousCandidateRun": 47509505559,
+        "previousCandidateJob": 145641390283,
+        "previousCandidateFailure": "npm update normalized unrelated @oxlint/binding-linux-arm64-gnu metadata; candidate rejected, lock unchanged"
       }
     },
     {

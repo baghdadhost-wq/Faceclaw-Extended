@@ -11,16 +11,26 @@ function npm(args){const r=spawnSync('npm',args,{cwd:root,encoding:'utf8',timeou
 try{
  const update=npm(['update',...names,'--package-lock-only','--ignore-scripts','--no-audit','--no-fund']);
  if(update.status!==0)throw Error('targeted npm update failed: '+String(update.stderr).slice(0,300));
- const after=JSON.parse(fs.readFileSync(lock,'utf8'));
+ const resolved=JSON.parse(fs.readFileSync(lock,'utf8'));
  if(fs.readFileSync(manifest,'utf8')!==originalManifest)throw Error('unexpected manifest mutation');
- for(const k of new Set([...Object.keys(before.packages),...Object.keys(after.packages)])){
-  if(JSON.stringify(before.packages[k])===JSON.stringify(after.packages[k]))continue;
-  report.changes.push({path:k,before:before.packages[k]?.version,after:after.packages[k]});
-  if(!allowed.has(k)||!after.packages[k]||!before.packages[k])throw Error('unexpected lock change: '+k);
+ // npm may normalize optional-package metadata unrelated to this update. Keep
+ // the original tree and copy only the two registry-resolved entries, refusing
+ // dependency-graph changes. Validate the reconstructed tree with npm ci.
+ const after=JSON.parse(original);
+ const graphFields=['dependencies','optionalDependencies','peerDependencies','peerDependenciesMeta','bundleDependencies','bundledDependencies','dev','devOptional','optional','peer','inBundle','link'];
+ report.ignoredResolverChanges=[...new Set([...Object.keys(before.packages),...Object.keys(resolved.packages)])].filter(k=>!allowed.has(k)&&JSON.stringify(before.packages[k])!==JSON.stringify(resolved.packages[k]));
+ for(const k of allowed){
+  const a=before.packages[k],b=resolved.packages[k];
+  if(!a||!b||a.version===b.version)throw Error('missing targeted version change: '+k);
+  for(const field of graphFields)if(JSON.stringify(a[field])!==JSON.stringify(b[field]))throw Error('target dependency graph changed: '+k+' '+field);
+  if(typeof b.integrity!=='string'||!b.integrity.startsWith('sha512-')||typeof b.resolved!=='string'||!b.resolved.startsWith('https://registry.npmjs.org/'))throw Error('untrusted resolved metadata: '+k);
+  after.packages[k]=b;report.changes.push({path:k,before:a.version,after:b});
  }
- const outside=x=>Object.fromEntries(Object.entries(x).filter(([k])=>k!=='packages'));
- if(JSON.stringify(outside(before))!==JSON.stringify(outside(after)))throw Error('unexpected lock metadata change');
- if(!names.every(n=>report.changes.some(c=>c.path==='node_modules/'+n)))throw Error('both targeted packages must change');
+ fs.writeFileSync(lock,JSON.stringify(after,null,2)+'\n');
+ const install=npm(['ci','--ignore-scripts','--no-audit','--no-fund']);
+ if(install.status!==0)throw Error('candidate npm ci failed: '+String(install.stderr).slice(0,300));
+ if(fs.readFileSync(lock,'utf8')!==JSON.stringify(after,null,2)+'\n')throw Error('npm ci mutated reconstructed lock');
+ report.install='passed (ignore-scripts)';
  const patched=(version,major,minor,patch)=>{const m=/^(\d+)\.(\d+)\.(\d+)$/.exec(version||'');return !!m&&Number(m[1])===major&&(Number(m[2])>minor||Number(m[2])===minor&&Number(m[3])>=patch)};
  if(!patched(after.packages['node_modules/source-map-js'].version,1,2,2)||!patched(after.packages['node_modules/cross-spawn'].version,7,1,1))throw Error('patched versions not resolved');
  for(const scope of ['all','production']){
