@@ -51,10 +51,13 @@
       ],
       "status": "verified",
       "evidence": {
-        "run": 47509505571,
-        "job": 145641320727,
-        "revision": "2f5061026def09fab6d7e200830fcadb37fae334",
-        "scope": "unsigned device compile and native simulator tests passed; latest candidate still pending"
+        "run": 47510994839,
+        "job": 145645978320,
+        "revision": "eb85bda3d0c584edf4a734936b2011f4ce7c4ff5",
+        "artifact": 15929283231,
+        "sha256": "8ff276a7c51bf1633ab93277e62cf45ea14c04636ed3e0ef1a6c2b04a38f9bc6",
+        "fontAndLicenseInIpa": true,
+        "scope": "native simulator tests and unsigned device compile/package; no signed or physical verification"
       }
     },
     {
@@ -65,10 +68,13 @@
       ],
       "status": "verified",
       "evidence": {
-        "run": 47509505571,
-        "artifact": 15929200470,
-        "sha256": "6ead5882a6ce551735be30dfbc342abd93ef6bc6c45bd29713c5235178f84260",
-        "scope": "older exact unsigned IPA validated; no signed install"
+        "run": 47510994839,
+        "job": 145645978320,
+        "revision": "eb85bda3d0c584edf4a734936b2011f4ce7c4ff5",
+        "artifact": 15929283231,
+        "sha256": "8ff276a7c51bf1633ab93277e62cf45ea14c04636ed3e0ef1a6c2b04a38f9bc6",
+        "fontAndLicenseInIpa": true,
+        "scope": "native simulator tests and unsigned device compile/package; no signed or physical verification"
       }
     },
     {
@@ -137,7 +143,25 @@
       "evidence": {
         "scope": "Arabic teleprompter contextual hard-wrap, visual token positions, Arabic normalized tracker keys; original LTR paragraph layout unchanged; native accent placement and actual Slides integration still pending",
         "labRevision": "0c7696b7011533a1052a1a9734e4ae2f1827309c",
-        "priorFontCandidateRun": 47510994820
+        "priorFontCandidateRun": 47510994820,
+        "verifiedLayout": {
+          "run": 47511830466,
+          "job": 145648636456,
+          "revision": "5f5979aa349dda1e0c48deb0c5ffbe846efa6e33",
+          "labRevision": "a18f8071312f5e64bd80dee2834f29fb0e53321e",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "hostJob": 145648636211,
+          "js": {
+            "tests": 1548,
+            "passed": 1544,
+            "failed": 0,
+            "skipped": 4
+          },
+          "scope": "contextual teleprompter visual spans and logical token identities, normalized Arabic transcript, not native Arabic recognizer or native glyph positioning"
+        },
+        "remaining": "native mark raster and bitmap fidelity; Slides input integration remains F011"
       }
     },
     {
@@ -149,16 +173,17 @@
       "status": "in_progress",
       "evidence": {
         "revision": "caa43939ef77a3524d04cfee1508a14eac9371df",
-        "scope": "actual Kotlin ordered window outcome fixture + direct synthetic core relay ingress regression; no physical capability proof",
+        "scope": "actual companion policy deadlines, admission, ACK masks, ordered replay, synthetic direct core ingress test passed. Real per-eye capability handshake remains pending; no physical BLE or power proof",
         "note": "Existing CFW stream ID, messageId=0; relay ingress address is not necessarily lens bit; normal global window 3, small private messages up to 8, progress-based deadlines and ordered replay. Lab independent model intentionally differs; do not enable per-eye controls until matching policy and capability checks verified.",
         "labRevision": "a18f8071312f5e64bd80dee2834f29fb0e53321e",
         "fixture": "CrossLabWireTest.kt, cross-wire.json ackPolicy",
-        "next": "review fresh cross-suite and core test; firmware capability discovery and opt-in routing still gated",
+        "next": "reuse production SessionLink interface and existing FakeLink tests for H015 live host virtual transport; identify actual capability/version evidence before enabling per-eye controls",
         "verifiedFresh": {
-          "run": 47510994820,
-          "job": 145645978359,
-          "revision": "eb85bda3d0c584edf4a734936b2011f4ce7c4ff5",
-          "passed": 11,
+          "run": 47511830466,
+          "job": 145648636456,
+          "revision": "5f5979aa349dda1e0c48deb0c5ffbe846efa6e33",
+          "labRevision": "a18f8071312f5e64bd80dee2834f29fb0e53321e",
+          "passed": 14,
           "failed": 0,
           "skipped": 0
         }
@@ -203,7 +228,16 @@
       "depends": [
         "F002"
       ],
-      "status": "pending"
+      "status": "in_progress",
+      "evidence": {
+        "capture": {
+          "run": 47511830466,
+          "job": 145648636211,
+          "revision": "5f5979aa349dda1e0c48deb0c5ffbe846efa6e33",
+          "scope": "existing full/cropped companion PNG, locked/inactive guard, atomic snapshot dimensions, explicit UI actions and 11 host regression checks; old overlay integrated. Physical lens readback, iOS share UI on device, audio/RPC privacy audit still pending"
+        },
+        "remaining": "audit voice/RPC consent, transport, raw mic logging and native UI; do not reimplement existing crop/export"
+      }
     },
     {
       "id": "F014",
@@ -309,7 +343,15 @@
           "failed": 0,
           "skipped": 0,
           "wireVectors": 8
-        }
+        },
+        "run": 47511830466,
+        "job": 145648636456,
+        "revision": "5f5979aa349dda1e0c48deb0c5ffbe846efa6e33",
+        "labRevision": "a18f8071312f5e64bd80dee2834f29fb0e53321e",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "scope": "fresh Kotlin recordings/wire and independent lab model comparison; not live GATT/firmware bridge"
       }
     }
   ],
