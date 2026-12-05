@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 class VoiceCaptureSessionTest {
     /** Real clock plus an offset the test can advance to force decode cadences. */
     private class ShiftedPlatform(private val base: ProtocolPlatform) : ProtocolPlatform by base {
-        var offsetMs = 0L
+        @Volatile var offsetMs = 0L
         override fun elapsedRealtimeMs(): Long = base.elapsedRealtimeMs() + offsetMs
     }
 
@@ -23,7 +23,8 @@ class VoiceCaptureSessionTest {
         var verified: Pair<Boolean, Float>? = null
         val stopped = mutableListOf<Int>()
         val stoppedLatch = Latch(1, testPlatform())
-        override fun onStatus(status: String?) { statuses.add(status) }
+        @Volatile var latestStatus: String? = null
+        override fun onStatus(status: String?) { statuses.add(status); latestStatus = status }
         override fun onTranscript(text: String?, isFinal: Boolean) { transcripts.add(text to isFinal) }
         override fun onStopped(captureId: Int) { stopped.add(captureId); stoppedLatch.countDown() }
         override fun onPcm(pcm16le: ByteArray?) { pcmChunks.add(pcm16le!!) }
@@ -298,22 +299,31 @@ class VoiceCaptureSessionTest {
         val configure = byteArrayOf('M'.code.toByte(), 'C'.code.toByte(), MicArrayProtocol.VERSION.toByte(), MicArrayProtocol.OP_CONFIGURE.toByte()) + ByteArray(9)
         session.setMicArray(configure)
         session.start("cloud", 8)
-        assertTrue(waitFor(3000) { link.sent().isNotEmpty() })
-        assertEquals("configure", link.sent().first())
-        assertEquals(0, host.g2Starts)
-        platform.offsetMs += VoiceCaptureSession.ARRAY_FALLBACK_MS
-        assertTrue(waitFor(3000) { host.g2Starts == 1 }, logs.toString())
-        // The temples were stopped before the mixed stream was asked for.
-        assertEquals("stop", link.sent().last())
-        assertFalse(link.isForwarding())
-        assertTrue(session.isCapturing())
-        host.packetListener!!.onAudioPacket(packet(2, 0, 0), "L", 3000)
-        assertTrue(waitFor(3000) { events.pcmChunks.size == 1 })
-        session.stop()
-        assertTrue(events.stoppedLatch.await(3000))
-        assertEquals(listOf(8), events.stopped)
-        assertEquals(1, host.g2Stops)
-        assertTrue(logs.any { it.startsWith("W mic array streamed nothing") }, logs.toString())
+        try {
+            assertTrue(waitFor(3000) { link.sent().isNotEmpty() })
+            assertEquals("configure", link.sent().first())
+            assertEquals(0, host.g2Starts)
+            // configure is observed before processArray establishes its time origin.
+            // Wait for its own waiting status before advancing the shared test clock.
+            assertTrue(waitFor(6000) { events.latestStatus == VoiceCaptureSession.ARRAY_WAITING_STATUS },
+                "Array processing never reached its waiting state")
+            assertEquals(0, host.g2Starts)
+            platform.offsetMs += VoiceCaptureSession.ARRAY_FALLBACK_MS
+            assertTrue(waitFor(5000) { host.g2Starts == 1 }, "No mixed-stream fallback after the deadline")
+            // The temples were stopped before the mixed stream was asked for.
+            assertEquals("stop", link.sent().last())
+            assertFalse(link.isForwarding())
+            assertTrue(session.isCapturing())
+            host.packetListener!!.onAudioPacket(packet(2, 0, 0), "L", 3000)
+            assertTrue(waitFor(3000) { events.pcmChunks.size == 1 })
+            session.stop()
+            assertTrue(events.stoppedLatch.await(3000))
+            assertEquals(listOf(8), events.stopped)
+            assertEquals(1, host.g2Stops)
+            assertTrue(logs.any { it.startsWith("W mic array streamed nothing") }, logs.toString())
+        } finally {
+            session.stop()
+        }
     }
 
     @Test

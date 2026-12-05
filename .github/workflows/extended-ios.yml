@@ -55,6 +55,9 @@ jobs:
         run: npm run native:ios
       - name: Prepare NativeScript project
         run: npm exec --yes --package=nativescript@9.0.0 -- ns prepare ios
+      - name: Verify SVGKit deployment target
+        run: |
+          ruby -rxcodeproj -e 'p = Xcodeproj::Project.open("platforms/ios/Pods/Pods.xcodeproj"); t = p.targets.find { |x| x.name == "SVGKit" }; abort "SVGKit missing" unless t; abort "SVGKit target mismatch" unless t.build_configurations.all? { |c| c.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] == "15.1" }; puts "SVGKit deployment target 15.1 verified"'
       - name: Build unsigned device app
         shell: bash
         run: |

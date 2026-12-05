@@ -27,7 +27,15 @@
         "passed": 1531,
         "failed": 0,
         "skipped": 4,
-        "scope": "npm test; Kotlin host regression pending"
+        "scope": "npm test; Kotlin host regression pending",
+        "kotlin": {
+          "run": 47502865666,
+          "job": 145620575908,
+          "tests": 451,
+          "passed": 450,
+          "failed": 1,
+          "failure": "VoiceCaptureSessionTest.templesThatNeverStreamHandTheCaptureToTheMixedStream line 305"
+        }
       }
     },
     {
@@ -36,7 +44,15 @@
       "depends": [
         "F002"
       ],
-      "status": "in_progress"
+      "status": "in_progress",
+      "evidence": {
+        "run": 47502788622,
+        "job": 145620341734,
+        "nativeFramework": "passed",
+        "prepare": "passed",
+        "deviceBuild": "failed",
+        "reason": "SVGKit iOS 8 deployment target triggers missing libarclite"
+      }
     },
     {
       "id": "F004",
@@ -127,7 +143,15 @@
         "F009"
       ],
       "status": "blocked"
+    },
+    {
+      "id": "F015",
+      "title": "Audit dependency vulnerabilities and mitigate verified runtime risk before release",
+      "depends": [
+        "F001"
+      ],
+      "status": "pending"
     }
   ],
-  "notes": "Migrated overlay and fixed all eleven previous host regressions. npm test passed; Kotlin host and native iOS qualification pending. Initial iOS inventory failed missing Go; provisioned Go from go.mod; retry 47502788622."
+  "notes": "Fix staged for test clock race and SVGKit minimum deployment target; rerun required. Production audio behavior unchanged. npm ci reported 20 dependency advisories (1 critical); audit scope pending, no forced dependency upgrades."
 }
