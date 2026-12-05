@@ -124,6 +124,7 @@ def inspect_font(file, groups):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--require-arabic-font", action="store_true")
     args = parser.parse_args()
     groups = requirements()
     fonts = sorted(p for p in (ROOT / "app/fonts").rglob("*") if p.suffix.lower() in (".ttf", ".otf", ".bdf"))
@@ -136,5 +137,16 @@ def main():
     args.output.write_text(json.dumps(report, indent=2)+"\n", encoding="utf-8")
     for f in results:
         print(f["file"] + ": " + ", ".join(f"{k} {v['covered']}/{v['required']}" for k,v in f["coverage"].items()))
+    if args.require_arabic_font:
+        selected = next((f for f in results if f["file"] == "app/fonts/ttf/Amiri-Regular.ttf"), None)
+        if selected is None:
+            raise ValueError("required Arabic font missing")
+        for group in ("arabic_base", "presentation_forms", "digits_punctuation"):
+            if selected["coverage"][group]["missing"]:
+                raise ValueError("Amiri missing required glyphs: " + group + " " + str(selected["coverage"][group]["missing"]))
+        count, subtables = cmap_subtables((ROOT / selected["file"]).read_bytes())
+        if not all(any(0 < lookup(fmt, sub, cp) < count for fmt, sub in subtables) for cp in range(0x64b, 0x653)):
+            raise ValueError("Amiri missing core Arabic harakat")
+
 if __name__ == "__main__":
     main()

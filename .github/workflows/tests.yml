@@ -16,11 +16,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm ci
+      - run: node --test scripts/fetch-arabic-font.test.cjs
+      - run: node scripts/fetch-arabic-font.cjs
       - run: npm test
       - run: python3 scripts/test-extended-ios-header.py
       - run: python3 scripts/test-arabic-font-coverage.py
       - name: Audit actual bundled Arabic glyph coverage
-        run: python3 scripts/arabic-font-coverage.py --output arabic-font-report/coverage.json
+        run: python3 scripts/arabic-font-coverage.py --output arabic-font-report/coverage.json --require-arabic-font
       - uses: actions/upload-artifact@v4
         with:
           name: arabic-font-coverage

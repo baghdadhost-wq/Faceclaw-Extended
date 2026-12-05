@@ -60,6 +60,10 @@ jobs:
           pod --version
       - name: Install pinned application dependencies
         run: npm ci
+      - name: Fetch and verify licensed offline Arabic font
+        run: |
+          node scripts/fetch-arabic-font.cjs
+          python3 scripts/arabic-font-coverage.py --output "$RUNNER_TEMP/arabic-font-coverage.json" --require-arabic-font
       - name: Run host regression
         run: npm test
       - name: Build Kotlin iOS framework
@@ -94,6 +98,11 @@ jobs:
           test -n "$app"
           executable="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
           test -f "$app/$executable"
+          font="$(find "$app" -name Amiri-Regular.ttf -type f -print -quit)"
+          license="$(find "$app" -name OFL-Amiri.txt -type f -print -quit)"
+          test -n "$font" && test -n "$license"
+          cmp "$font" app/fonts/ttf/Amiri-Regular.ttf
+          cmp "$license" app/fonts/ttf/OFL-Amiri.txt
           file "$app/$executable"
           mkdir -p "$RUNNER_TEMP/ipa/Payload" dist
           ditto "$app" "$RUNNER_TEMP/ipa/Payload/$(basename "$app")"

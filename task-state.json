@@ -98,8 +98,8 @@
         "job": 145638019068,
         "revision": "6c132caab013cb3683a8e577b4437b50603e58b2",
         "js": {
-          "tests": 1541,
-          "passed": 1537,
+          "tests": 1543,
+          "passed": 1539,
           "failed": 0,
           "skipped": 4
         },
@@ -112,7 +112,19 @@
         "freshPassed": 10,
         "freshSkipped": 0,
         "previousHostRun": 47510008466,
-        "previousHostJob": 145642881670
+        "previousHostJob": 145642881670,
+        "hostRun": 47510529939,
+        "hostJob": 145644521225,
+        "fontAudit": {
+          "artifact": 15928877133,
+          "scope": "33 bundled TTF/BDF fonts, zero of 151 shaped presentation forms in all; LVGL excluded"
+        },
+        "fontCandidate": {
+          "family": "Amiri",
+          "source": "google/fonts@39d11bc313031c9f68e21a297ce5e4a15cc5365e",
+          "gitBlob": "14dfa0d6c80db50460d23daa306a7ac92e74676f",
+          "status": "build-time pinned asset and preinstalled option, coverage/build CI pending"
+        }
       }
     },
     {

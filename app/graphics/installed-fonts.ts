@@ -29,6 +29,7 @@ const PREINSTALLED_FONT_FILES = [
   "RobotoMono-Light.ttf",
   "RobotoMono-Regular.ttf",
   "RobotoMono-Bold.ttf",
+  "Amiri-Regular.ttf",
 ] as const;
 
 export type InstalledFont = {

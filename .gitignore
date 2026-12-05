@@ -78,3 +78,8 @@ apple-watch/build/
 apple-watch/Local.xcconfig
 App_Resources/iOS/watchapp/
 xcuserdata/
+
+# Verified generated Amiri font build inputs
+app/fonts/ttf/Amiri-Regular.ttf
+app/fonts/ttf/OFL-Amiri.txt
+app/fonts/ttf/*.tmp-*
