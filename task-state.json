@@ -193,8 +193,8 @@
       "status": "in_progress",
       "evidence": {
         "run": 47508831854,
-        "artifact": 15928260420,
-        "revision": "caa43939ef77a3524d04cfee1508a14eac9371df",
+        "artifact": 15928147182,
+        "revision": "ae70fb1171b04e3bc197d68b4a49311ed08837f4",
         "all": {
           "app": 20,
           "evenhub": 5,
@@ -209,10 +209,32 @@
           "source-map-js 1.2.1 (>=1.2.2 patched)",
           "cross-spawn 7.0.6 dev (>=7.1.1 patched)"
         ],
-        "next": "Reconstruct from original using exactly two registry-resolved nodes with unchanged dependency graph; npm ci and full/production audit; no automatic merge",
+        "next": "Exact artifact lock adopted; require new full tests and audit. Remaining dev advisories not cleared.",
         "previousCandidateRun": 47509505559,
         "previousCandidateJob": 145641390283,
-        "previousCandidateFailure": "npm update normalized unrelated @oxlint/binding-linux-arm64-gnu metadata; candidate rejected, lock unchanged"
+        "previousCandidateFailure": "npm update normalized unrelated @oxlint/binding-linux-arm64-gnu metadata; candidate rejected, lock unchanged",
+        "remediationCandidateRun": 47509781988,
+        "remediationCandidateJob": 145642255363,
+        "lockGitBlob": "6788d0c6358cc7294cf7be58beb90371af41af5f",
+        "lockSha256": "0227cfa0fe24b0ada0e6b11790bbdf8ecca2c52b42b1cafb86bf8766a0680049",
+        "changes": [
+          {
+            "package": "node_modules/source-map-js",
+            "from": "1.2.1",
+            "to": "1.3.0"
+          },
+          {
+            "package": "node_modules/cross-spawn",
+            "from": "7.0.6",
+            "to": "7.1.2"
+          }
+        ],
+        "candidateAudit": {
+          "appAll": 18,
+          "appProduction": 0,
+          "critical": 0
+        },
+        "candidateInstall": "npm ci --ignore-scripts passed"
       }
     },
     {

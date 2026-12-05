@@ -9,6 +9,16 @@ const before=JSON.parse(original),report={schema:1,revision:process.env.GITHUB_S
 fs.mkdirSync(out,{recursive:true});
 function npm(args){const r=spawnSync('npm',args,{cwd:root,encoding:'utf8',timeout:120000,maxBuffer:16*1024*1024});if(r.error)throw r.error;return r;}
 try{
+ const baseline=npm(['audit','--package-lock-only','--ignore-scripts','--json','--audit-level=low']);
+ const baselineAudit=validateAudit(baseline.stdout,baseline.status);
+ if(!names.some(n=>Object.hasOwn(baselineAudit.vulnerabilities,n))){
+  const prod=npm(['audit','--package-lock-only','--ignore-scripts','--json','--audit-level=low','--omit=dev']);
+  const prodAudit=validateAudit(prod.stdout,prod.status);
+  if(names.some(n=>Object.hasOwn(prodAudit.vulnerabilities,n)))throw Error('inconsistent target advisory report');
+  fs.writeFileSync(path.join(out,'all.json'),JSON.stringify(baselineAudit,null,2)+'\n');
+  fs.writeFileSync(path.join(out,'production.json'),JSON.stringify(prodAudit,null,2)+'\n');
+  fs.copyFileSync(lock,path.join(out,'package-lock.json'));report.status='already_remediated';
+ }else{
  const update=npm(['update',...names,'--package-lock-only','--ignore-scripts','--no-audit','--no-fund']);
  if(update.status!==0)throw Error('targeted npm update failed: '+String(update.stderr).slice(0,300));
  const resolved=JSON.parse(fs.readFileSync(lock,'utf8'));
@@ -40,5 +50,6 @@ try{
   if(names.some(n=>Object.hasOwn(audit.vulnerabilities,n)))throw Error('target advisory remains in '+scope);
  }
  fs.copyFileSync(lock,path.join(out,'package-lock.json'));report.status='candidate_ready';
+ }
 }catch(e){report.status='rejected';report.error=String(e.message).slice(0,500);process.exitCode=1}
 finally{fs.writeFileSync(lock,original);fs.writeFileSync(manifest,originalManifest);fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2))}
