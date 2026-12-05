@@ -255,7 +255,13 @@ const MIRRORED: ReadonlyMap<number, number> = new Map([
  */
 export function toVisualOrder(line: string, direction: "ltr" | "rtl" = paragraphDirection(line)): string {
   if (!containsRtl(line)) return line;
+  return fromCodePoints(visualOrderWithIndices(line, direction).map(glyph => glyph.cp));
+}
+
+/** Visual glyphs and their original codepoint positions, for highlighted spans. */
+export function visualOrderWithIndices(line: string, direction: "ltr" | "rtl" = paragraphDirection(line)): {cp:number;index:number}[] {
   const cps = toCodePoints(line);
+  if (direction === "ltr" && !containsRtl(line)) return cps.map((cp,index) => ({cp,index}));
   const n = cps.length;
   const baseLevel = direction === "rtl" ? 1 : 0;
   const types: BidiClass[] = cps.map(bidiClass);
@@ -348,12 +354,12 @@ export function toVisualOrder(line: string, direction: "ltr" | "rtl" = paragraph
     ends[leader] = i + 1;
   }
   const emitted = new Set<number>();
-  const visual: number[] = [];
+  const visual: {cp:number;index:number}[] = [];
   for (const i of order) {
     const leader = leaders[i]!;
     if (emitted.has(leader)) continue;
     emitted.add(leader);
-    for (let j = leader; j < ends[leader]!; j++) visual.push(glyphs[j]!);
+    for (let j = leader; j < ends[leader]!; j++) visual.push({cp:glyphs[j]!,index:j});
   }
-  return fromCodePoints(visual);
+  return visual;
 }

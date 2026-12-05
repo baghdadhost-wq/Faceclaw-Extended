@@ -5,7 +5,7 @@
   "simulator": {
     "repository": "baghdadhost-wq/G2-Virtual-Lab",
     "revision": "a42b4f731425508443cc77158461e3ac70a113d8",
-    "compatibilityRevision": "7d0d771cf4c48438b0606c962ac67d0c5e7d9423"
+    "compatibilityRevision": "0c7696b7011533a1052a1a9734e4ae2f1827309c"
   },
   "tasks": [
     {
@@ -49,17 +49,12 @@
       "depends": [
         "F002"
       ],
-      "status": "in_progress",
+      "status": "verified",
       "evidence": {
-        "run": 47508461056,
-        "job": 145638018932,
-        "revision": "6c132caab013cb3683a8e577b4437b50603e58b2",
-        "xcode26SDK": "passed",
-        "hostRegression": "passed",
-        "nativeFramework": "passed",
-        "nativeHeader": "passed",
-        "deviceBuild": "passed",
-        "simulatorTests": "compile failed at JVM-only toSortedMap in common test; portable sorted entries fix applied; retry pending"
+        "run": 47509505571,
+        "job": 145641320727,
+        "revision": "2f5061026def09fab6d7e200830fcadb37fae334",
+        "scope": "unsigned device compile and native simulator tests passed; latest candidate still pending"
       }
     },
     {
@@ -68,14 +63,12 @@
       "depends": [
         "F003"
       ],
-      "status": "implemented",
+      "status": "verified",
       "evidence": {
-        "run": 47508461056,
-        "artifact": 15927094922,
-        "revision": "6c132caab013cb3683a8e577b4437b50603e58b2",
-        "sha256": "b656c72e81e2dab06a1a78767855baceb0c9d0b8fb393e24d55d6c1dd64d456a",
-        "sizeZip": 38455441,
-        "scope": "unsigned device IPA packaged, archive validated and uploaded; F003 native simulator verification remains incomplete"
+        "run": 47509505571,
+        "artifact": 15929200470,
+        "sha256": "6ead5882a6ce551735be30dfbc342abd93ef6bc6c45bd29713c5235178f84260",
+        "scope": "older exact unsigned IPA validated; no signed install"
       }
     },
     {
@@ -92,11 +85,11 @@
       "depends": [
         "F002"
       ],
-      "status": "in_progress",
+      "status": "verified",
       "evidence": {
-        "run": 47508461054,
-        "job": 145638019068,
-        "revision": "6c132caab013cb3683a8e577b4437b50603e58b2",
+        "run": 47510994820,
+        "job": 145645978380,
+        "revision": "eb85bda3d0c584edf4a734936b2011f4ce7c4ff5",
         "js": {
           "tests": 1543,
           "passed": 1539,
@@ -105,7 +98,7 @@
         },
         "headerTests": 3,
         "unicodeGuard": "passed",
-        "scope": "extended Arabic/Hebrew marks shaping and reordering; six independent new vectors; static bundled font cmap/BDF audit added; fresh tests pending, contextual line shaping and native mark position unresolved",
+        "scope": "Arabic shaping audit, regression and static font coverage verified; layout/native placement remain F007",
         "freshRun": 47508831928,
         "freshJob": 145639180489,
         "peerRevision": "c2f29e4c891f44a97ebc50173c0456e9055e2d05",
@@ -124,6 +117,13 @@
           "source": "google/fonts@39d11bc313031c9f68e21a297ce5e4a15cc5365e",
           "gitBlob": "14dfa0d6c80db50460d23daa306a7ac92e74676f",
           "status": "build-time pinned asset and preinstalled option, coverage/build CI pending"
+        },
+        "fontCoverage": {
+          "artifact": 15928358228,
+          "base": 36,
+          "forms": 151,
+          "basicMarks": 22,
+          "extendedMarks": "28/62"
         }
       }
     },
@@ -133,7 +133,12 @@
       "depends": [
         "F006"
       ],
-      "status": "pending"
+      "status": "in_progress",
+      "evidence": {
+        "scope": "Arabic teleprompter contextual hard-wrap, visual token positions, Arabic normalized tracker keys; original LTR paragraph layout unchanged; native accent placement and actual Slides integration still pending",
+        "labRevision": "0c7696b7011533a1052a1a9734e4ae2f1827309c",
+        "priorFontCandidateRun": 47510994820
+      }
     },
     {
       "id": "F008",
@@ -148,7 +153,15 @@
         "note": "Existing CFW stream ID, messageId=0; relay ingress address is not necessarily lens bit; normal global window 3, small private messages up to 8, progress-based deadlines and ordered replay. Lab independent model intentionally differs; do not enable per-eye controls until matching policy and capability checks verified.",
         "labRevision": "7d0d771cf4c48438b0606c962ac67d0c5e7d9423",
         "fixture": "CrossLabWireTest.kt, cross-wire.json ackPolicy",
-        "next": "fresh Kotlin CI comparison, then separate ingress/ordered replay and capability audit"
+        "next": "fresh Kotlin CI comparison, then separate ingress/ordered replay and capability audit",
+        "verifiedFresh": {
+          "run": 47510994820,
+          "job": 145645978359,
+          "revision": "eb85bda3d0c584edf4a734936b2011f4ce7c4ff5",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0
+        }
       }
     },
     {

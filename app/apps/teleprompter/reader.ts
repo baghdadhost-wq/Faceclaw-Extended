@@ -19,8 +19,7 @@ const PAST_VALUE = 90;
 const UPCOMING_VALUE = 200;
 const NEXT_VALUE = 255;
 
-type LayoutSpan = { tokenIndex: number; x: number; width: number; text: string };
-type LayoutLine = { spans: LayoutSpan[] };
+import { layoutScript, type LayoutLine } from "./script-layout";
 
 export type ReaderHooks = {
   requestRender: () => void;
@@ -270,41 +269,7 @@ export class TeleprompterReaderLayer implements Layer {
   private layout(font: UiFont, maxWidth: number): LayoutLine[] {
     const key = `${font.fingerprintId}:${maxWidth}`;
     if (this.lines && this.layoutKey === key) return this.lines;
-    const spaceWidth = font.measureText(" ");
-    const lines: LayoutLine[] = [];
-    const wordLines: number[] = [];
-    let current: LayoutLine = { spans: [] };
-    let currentWidth = 0;
-    let paragraph = -1;
-    const flush = () => {
-      lines.push(current);
-      current = { spans: [] };
-      currentWidth = 0;
-    };
-    for (let tokenIndex = 0; tokenIndex < this.script.tokens.length; tokenIndex++) {
-      const token = this.script.tokens[tokenIndex]!;
-      if (token.paragraph !== paragraph) {
-        // New paragraph: end the current line, and leave one empty line per
-        // blank source line (paragraph numbers count every newline).
-        if (paragraph >= 0) {
-          flush();
-          for (let blank = paragraph + 1; blank < token.paragraph; blank++) flush();
-        }
-        paragraph = token.paragraph;
-      }
-      const wordWidth = font.measureText(token.text);
-      const x = current.spans.length === 0 ? 0 : currentWidth + spaceWidth;
-      if (current.spans.length > 0 && x + wordWidth > maxWidth) {
-        flush();
-      }
-      const spanX = current.spans.length === 0 ? 0 : currentWidth + spaceWidth;
-      current.spans.push({ tokenIndex, x: spanX, width: wordWidth, text: token.text });
-      currentWidth = spanX + wordWidth;
-      if (token.wordIndex >= 0) {
-        wordLines[token.wordIndex] = lines.length;
-      }
-    }
-    if (current.spans.length > 0 || lines.length === 0) flush();
+    const { lines, wordLines } = layoutScript(this.script, font, maxWidth);
     this.lines = lines;
     this.wordLines = wordLines;
     this.layoutKey = key;

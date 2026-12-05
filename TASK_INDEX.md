@@ -6,11 +6,11 @@ Status: implemented means code present, not verified; blocked means external pre
 |---|---|---|---|
 | F001 | Migrate overlay to independent fork | — | verified |
 | F002 | Resolve 11 prior harness failures and pass full regression | F001 | verified |
-| F003 | Native iOS simulator and device compilation | F002 | in_progress |
-| F004 | Unsigned IPA packaging and artifact validation | F003 | implemented |
+| F003 | Native iOS simulator and device compilation | F002 | verified |
+| F004 | Unsigned IPA packaging and artifact validation | F003 | verified |
 | F005 | Verify signed installation and original features on iPhone | F004 | blocked |
-| F006 | Audit Arabic shaping/RTL and add regression fixtures | F002 | in_progress |
-| F007 | Implement Arabic layout and Slides bitmap fidelity | F006 | pending |
+| F006 | Audit Arabic shaping/RTL and add regression fixtures | F002 | verified |
+| F007 | Implement Arabic layout and Slides bitmap fidelity | F006 | in_progress |
 | F008 | Investigate actual per-eye routing and capability handshake | F002 | in_progress |
 | F009 | Implement safe opt-in per-eye presentation and recovery | F008 | pending |
 | F010 | Depth and brightness controls with validated ranges | F009 | pending |

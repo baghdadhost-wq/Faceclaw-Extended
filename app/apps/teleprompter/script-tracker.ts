@@ -33,11 +33,19 @@ export type TokenizedScript = {
 
 /** Lowercase, strip everything but letters/digits, fold common apostrophes. */
 export function normalizeWord(raw: string): string {
-  return raw
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "");
+  const normalized = raw.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  let out = "";
+  for (const ch of normalized) {
+    const cp = ch.codePointAt(0)!;
+    if (cp >= 0x660 && cp <= 0x669) out += String(cp - 0x660);
+    else if (cp >= 0x6f0 && cp <= 0x6f9) out += String(cp - 0x6f0);
+    else if ((cp >= 0x61 && cp <= 0x7a) || (cp >= 0x30 && cp <= 0x39)
+      || (cp >= 0x620 && cp <= 0x63f) || (cp >= 0x641 && cp <= 0x64a)
+      || (cp >= 0x66e && cp <= 0x66f) || (cp >= 0x671 && cp <= 0x6d3)
+      || (cp >= 0x6fa && cp <= 0x6fc) || cp === 0x6ff
+      || (cp >= 0x750 && cp <= 0x77f)) out += ch;
+  }
+  return out;
 }
 
 export function tokenizeScript(text: string): TokenizedScript {

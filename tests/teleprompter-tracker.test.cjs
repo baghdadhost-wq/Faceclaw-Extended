@@ -130,3 +130,12 @@ test("manual anchoring re-bases the search window", () => {
   speak(t, "final resting place for those who here gave");
   assert.equal(t.position, wordAt(script, "their"));
 });
+
+test("Arabic speech transcript keys retain letters and normalize harakat and digits",()=>{
+ const script=tracker.tokenizeScript("السَّلَام عليكم، ١٢\nأهلا بكم");
+ assert.deepEqual(script.words,["السلام","عليكم","12","اهلا","بكم"]);
+ const t=new tracker.ScriptTracker(script.words);
+ t.feed("السلام عليكم");
+ assert.equal(t.position,2);
+ assert.deepEqual(tracker.transcriptKeys("١٢ ۱۲ أَهْلًا"),["12","12","اهلا"]);
+});
