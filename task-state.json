@@ -5,7 +5,7 @@
   "simulator": {
     "repository": "baghdadhost-wq/G2-Virtual-Lab",
     "revision": "a42b4f731425508443cc77158461e3ac70a113d8",
-    "compatibilityRevision": "c2f29e4c891f44a97ebc50173c0456e9055e2d05"
+    "compatibilityRevision": "feb8d13b6c67bafa1ad38dffb2800bcb9439ee3a"
   },
   "tasks": [
     {
@@ -56,7 +56,10 @@
         "revision": "6c132caab013cb3683a8e577b4437b50603e58b2",
         "xcode26SDK": "passed",
         "hostRegression": "passed",
-        "nativeFramework": "in_progress"
+        "nativeFramework": "passed",
+        "nativeHeader": "passed",
+        "deviceBuild": "passed",
+        "simulatorTests": "compile failed at JVM-only toSortedMap in common test; portable sorted entries fix applied; retry pending"
       }
     },
     {
@@ -65,7 +68,15 @@
       "depends": [
         "F003"
       ],
-      "status": "pending"
+      "status": "implemented",
+      "evidence": {
+        "run": 47508461056,
+        "artifact": 15927094922,
+        "revision": "6c132caab013cb3683a8e577b4437b50603e58b2",
+        "sha256": "b656c72e81e2dab06a1a78767855baceb0c9d0b8fb393e24d55d6c1dd64d456a",
+        "sizeZip": 38455441,
+        "scope": "unsigned device IPA packaged, archive validated and uploaded; F003 native simulator verification remains incomplete"
+      }
     },
     {
       "id": "F005",
@@ -94,7 +105,12 @@
         },
         "headerTests": 3,
         "unicodeGuard": "passed",
-        "scope": "Host regression verified; real font coverage/contextual shaping still pending"
+        "scope": "Host regression verified; real font coverage/contextual shaping still pending",
+        "freshRun": 47508831928,
+        "freshJob": 145639180489,
+        "peerRevision": "c2f29e4c891f44a97ebc50173c0456e9055e2d05",
+        "freshPassed": 10,
+        "freshSkipped": 0
       }
     },
     {
@@ -111,7 +127,12 @@
       "depends": [
         "F002"
       ],
-      "status": "pending"
+      "status": "in_progress",
+      "evidence": {
+        "revision": "caa43939ef77a3524d04cfee1508a14eac9371df",
+        "scope": "source investigation only: CfwTransport/OutboundMessage/CfwMessageWindow/GlassesSessionSend/Core/DeviceInfoProbeFlow; no physical acceptance",
+        "note": "Existing CFW stream ID, messageId=0; relay ingress address is not necessarily lens bit; normal global window 3, small private messages up to 8, progress-based deadlines and ordered replay. Lab independent model intentionally differs; do not enable per-eye controls until matching policy and capability checks verified."
+      }
     },
     {
       "id": "F009",
@@ -171,10 +192,24 @@
       ],
       "status": "in_progress",
       "evidence": {
-        "previousRun": 47507066935,
-        "reported": 20,
-        "critical": 1,
-        "next": "Collect full and production lockfile advisory JSON; assess dependency path and runtime reachability"
+        "run": 47508831854,
+        "artifact": 15928260420,
+        "revision": "caa43939ef77a3524d04cfee1508a14eac9371df",
+        "all": {
+          "app": 20,
+          "evenhub": 5,
+          "stats": 0
+        },
+        "production": {
+          "app": 1,
+          "evenhub": 0,
+          "stats": 0
+        },
+        "targets": [
+          "source-map-js 1.2.1 (>=1.2.2 patched)",
+          "cross-spawn 7.0.6 dev (>=7.1.1 patched)"
+        ],
+        "next": "targeted lockfile candidate generation + registry audit; no automatic merge"
       }
     },
     {
