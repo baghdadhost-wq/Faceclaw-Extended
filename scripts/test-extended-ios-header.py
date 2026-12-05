@@ -1,7 +1,7 @@
 import unittest
-from importlib.machinery import SourceFileLoader
+from runpy import run_path
 from pathlib import Path
-check = SourceFileLoader("check_header", str(Path(__file__).with_name("check-extended-ios-header.py"))).load_module().check
+check = run_path(str(Path(__file__).with_name("check-extended-ios-header.py")))["check"]
 class HeaderTest(unittest.TestCase):
     def test_kotlin_export_attributes(self):
         check('''@interface FaceclawKitIosTextureFrame : NSObject

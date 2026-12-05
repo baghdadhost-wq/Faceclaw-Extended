@@ -51,13 +51,12 @@
       ],
       "status": "in_progress",
       "evidence": {
-        "run": 47503855175,
-        "job": 145623627472,
+        "run": 47504986331,
+        "job": 145627126073,
+        "xcode26SDK": "passed",
         "nativeFramework": "passed",
-        "prepare": "passed",
-        "svgkitTarget": "passed",
-        "deviceBuild": "failed",
-        "reason": "Xcode 16.4 iOS 18.5 SDK lacks SpeechAnalyzer/AnalyzerInput/AssetInstallationRequest/SpeechTranscriber (iOS 26 APIs)"
+        "preflight": "failed",
+        "reason": "Python SourceFileLoader.load_module removed; replaced with run_path"
       }
     },
     {
@@ -165,8 +164,19 @@
         "F002"
       ],
       "status": "in_progress",
-      "peerRevision": "be4fb8fe0623d082ba9934675fa2d3b13cdc6fb8"
+      "peerRevision": "be4fb8fe0623d082ba9934675fa2d3b13cdc6fb8",
+      "evidence": {
+        "lab": {
+          "run": 47505476133,
+          "revision": "be4fb8fe0623d082ba9934675fa2d3b13cdc6fb8",
+          "peerRevision": "34ee941f75a55dfdde31b78dd58006f7e6de177a",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 1,
+          "scope": "committed recordings and constants; fresh wire vectors skipped"
+        }
+      }
     }
   ],
-  "notes": "F002 verified on bdddf5e; iOS build requires Xcode 26 SDK. Explicit Xcode 26.3 selection, Objective-C bridge preflight and iOS simulator tests added. Rebuild pending; no IPA. Dependency audit F015 pending."
+  "notes": "F002 verified. Lab peer comparison passed 5 with 1 intentionally skipped fresh-wire case. Fresh Kotlin integration in progress. iOS Xcode 26.3 and native framework passed; Python header test import failure fixed, next native build pending."
 }

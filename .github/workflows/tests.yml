@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: npm ci
       - run: npm test
+      - run: python3 scripts/test-extended-ios-header.py
 
   # The shared Kotlin tests (tests/kotlin, on the JVM host). Pinned to
   # ubuntu-24.04 for the Android SDK its image carries; the JDK is pinned
