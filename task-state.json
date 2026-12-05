@@ -5,7 +5,7 @@
   "simulator": {
     "repository": "baghdadhost-wq/G2-Virtual-Lab",
     "revision": "a42b4f731425508443cc77158461e3ac70a113d8",
-    "compatibilityRevision": "a18f8071312f5e64bd80dee2834f29fb0e53321e"
+    "compatibilityRevision": "58b8a682dc7f3f82fbe0561b0c4ca26b1ddbf525"
   },
   "tasks": [
     {
@@ -186,6 +186,11 @@
           "passed": 14,
           "failed": 0,
           "skipped": 0
+        },
+        "liveHost": {
+          "scope": "test-only SessionLink seam sends real wire packets to persistent Node endpoint, fixture stock/control responses explicit, two complete rendered frames checked",
+          "labRevision": "58b8a682dc7f3f82fbe0561b0c4ca26b1ddbf525",
+          "status": "implemented; CI pending"
         }
       }
     },

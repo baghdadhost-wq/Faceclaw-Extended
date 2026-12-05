@@ -43,8 +43,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: npm ci
-      - run: npm run test:kotlin
-      - name: Compare fresh Kotlin output with G2 Virtual Lab
+      - name: Checkout reviewed lab for live host session
         shell: bash
         run: |
           set -euo pipefail
@@ -54,6 +53,22 @@ jobs:
           git -C "$RUNNER_TEMP/g2-virtual-lab" remote add origin https://github.com/baghdadhost-wq/G2-Virtual-Lab.git
           git -C "$RUNNER_TEMP/g2-virtual-lab" fetch --depth 1 origin "$peer"
           git -C "$RUNNER_TEMP/g2-virtual-lab" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/g2-virtual-lab" rev-parse HEAD)" = "$peer"
+          test -f "$RUNNER_TEMP/g2-virtual-lab/host-link.cjs"
+      - name: Run Kotlin with required live lab host session
+        shell: bash
+        run: |
+          export FACECLAW_LIVE_LAB_SCRIPT="$RUNNER_TEMP/g2-virtual-lab/host-link.cjs"
+          export REQUIRE_LIVE_LAB=1
+          npm run test:kotlin
+          grep -R -q LIVE_LAB_HOST_SESSION_VERIFIED tests/kotlin/build/test-results
+      - name: Compare fresh Kotlin output with G2 Virtual Lab
+        shell: bash
+        run: |
+          set -euo pipefail
+          peer="$(node -p "require('./lab-peer-pin.json').revision")"
+          [[ "$peer" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git -C "$RUNNER_TEMP/g2-virtual-lab" rev-parse HEAD)" = "$peer"
           mkdir -p "$RUNNER_TEMP/fresh-fixtures"
           for name in opcodes.fcrec.jsonl opcodes.expected.json session.fcrec.jsonl; do
             cp "tests/kotlin/build/screen-recording-$name" "$RUNNER_TEMP/fresh-fixtures/$name"

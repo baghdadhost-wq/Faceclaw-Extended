@@ -56,7 +56,9 @@ private class Write(
  * firmware would: EvenHub/settings/auth requests get a matching ack frame, CFW stream
  * messages get one ACK per lens.
  */
-private class FakeLink(private val platform: ProtocolPlatform) : SessionLink {
+private class FakeLink(private val platform: ProtocolPlatform, private val live: ((String) -> String)? = null) : SessionLink {
+    private fun arm(address: String): Int = when (address) { LEFT -> 1; RIGHT -> 2; else -> error("unknown synthetic arm") }
+    private fun command(op: String, address: String): Boolean = live?.invoke("$op ${arm(address)}")?.let { it == "OK" } ?: true
     lateinit var core: GlassesSessionCore
     private val lock = platform.createLock()
     private val writesList = ArrayList<Write>()
@@ -105,7 +107,7 @@ private class FakeLink(private val platform: ProtocolPlatform) : SessionLink {
 
     override fun connect(address: String, timeoutMs: Int): Boolean {
         connects++
-        if (address == unreachable) return false
+        if (address == unreachable || !command("CONNECT", address)) return false
         lock.withLock { connected.add(address) }
         return true
     }
@@ -118,9 +120,10 @@ private class FakeLink(private val platform: ProtocolPlatform) : SessionLink {
 
     override fun negotiatedMtu(address: String): Int = 247
 
-    override fun discoverServices(address: String, timeoutMs: Int): Boolean = true
+    override fun discoverServices(address: String, timeoutMs: Int): Boolean = command("DISCOVER", address)
 
-    override fun enableNotifications(address: String, characteristicUuid: String, enable: Boolean, timeoutMs: Int): Boolean = true
+    override fun enableNotifications(address: String, characteristicUuid: String, enable: Boolean, timeoutMs: Int): Boolean =
+        if (live != null && enable && characteristicUuid == BleProtocol.NOTIFY_CHAR_UUID) command("SUBSCRIBE", address) else true
 
     override fun writeFrames(address: String, characteristicUuid: String, frames: List<ByteArray>, mode: GattWriteMode, timeoutMs: Int): Boolean {
         hold?.let {
@@ -137,6 +140,28 @@ private class FakeLink(private val platform: ProtocolPlatform) : SessionLink {
         }
         val write = Write(address, sid, frames, pb, inFlight?.kind, inFlight?.label, magic, inFlight?.message?.copyOf())
         lock.withLock { writesList.add(write) }
+        if (sid == CfwTransport.SID && live != null) {
+            // Only the test seam is changed. Send the actual raw CFW packets
+            // to a persistent independent lab process and use its returned ACKs.
+            val reply = live.invoke("WRITE ${arm(address)} " + frames.joinToString(",") { it.liveHex() })
+            when {
+                reply.startsWith("ACK ") -> for (encoded in reply.removePrefix("ACK ").split(",")) {
+                    val packet = hex(encoded)
+                    assertNotNull(CfwTransport.parseAck(packet), "lab returned invalid wire ACK")
+                    core.onNotification(address, BleProtocol.NOTIFY_CHAR_UUID, packet)
+                }
+                reply.startsWith("FIXTURE ") -> {
+                    // Non-display controls remain explicit synthetic responses
+                    // in the existing FakeLink, not a claim of firmware execution.
+                    val m = assertNotNull(inFlight)
+                    assertContentEquals(m.message, hex(reply.removePrefix("FIXTURE ")))
+                    assertTrue(m.kind != "image" && m.kind != "resources", "display may never use fixture ACK")
+                    for (lens in 1..2) core.onNotification(address, BleProtocol.NOTIFY_CHAR_UUID, cfwAck(magic, lens, m.message.size, m.cfwChecksum))
+                }
+                else -> error("live lab rejected wire: $reply")
+            }
+            return true
+        }
         if (inFlight != null && inFlight.kind !in muted) {
             if (sid == CfwTransport.SID) {
                 for (lens in 1..2) core.onNotification(address, BleProtocol.NOTIFY_CHAR_UUID, cfwAck(magic, lens, inFlight.message.size, inFlight.cfwChecksum))
@@ -167,6 +192,7 @@ private class FakeLink(private val platform: ProtocolPlatform) : SessionLink {
     }
 
     override fun disconnect(address: String) {
+        if (live != null && isConnected(address)) assertTrue(command("DISCONNECT", address))
         lock.withLock {
             disconnected.add(address)
             connected.remove(address)
@@ -307,9 +333,9 @@ private class FakeListener : FaceclawBleCommunicatorListener {
     }
 }
 
-private class Session {
+private class Session(live: ((String) -> String)? = null) {
     val platform = ClockPlatform(testPlatform())
-    val link = FakeLink(platform)
+    val link = FakeLink(platform, live)
     val host = FakeHost(platform)
     val listener = FakeListener()
     val frameTimings = FrameTimingsCore(platform)
@@ -1431,4 +1457,46 @@ class GlassesSessionCoreTest {
             assertTrue(lastStop in 0 until enable, "stop at $lastStop, enable at $enable")
         } finally { s.core.close() }
     }
+}
+
+private fun ByteArray.liveHex(): String {
+    val digits = "0123456789abcdef"
+    return buildString(size * 2) {
+        for (b in this@liveHex) {
+            val v = b.toInt() and 255
+            append(digits[v ushr 4])
+            append(digits[v and 15])
+        }
+    }
+}
+
+/** Android-host-only caller supplies the persistent Node subprocess. Native
+ * tests continue exercising the unmodified FakeLink; no production BLE change. */
+internal fun qualifyLiveLab(request: (String) -> String) {
+    val s = Session(request)
+    s.core.setRequiredFirmwareRevision(45)
+    s.link.firmwareExtension = "Faceclaw/45"
+    s.core.configureCompositorScreen(64, 32)
+    s.core.configureSurface("s", 0, 0, 64, 32, 0, SurfaceCompositor.TRANSPARENCY_OPAQUE)
+    try {
+        s.startAndAwaitLayout()
+        assertTrue(s.host.hasLog("security auth R=ok L=ok"))
+        fun compare(marker: Int, value: Byte, id: Int) {
+            s.submitFrame(marker, value, id)
+            assertTrue(waitUntil(5_000) { s.displayedMatchesDesired() }, s.host.logs().takeLast(20).toString())
+            val expected = ByteArray(64 * 32)
+            expected[marker] = ((value.toInt() and 255) ushr 4).toByte()
+            for (lens in 1..2) {
+                val reply = request("SNAP $lens")
+                assertTrue(reply.startsWith("PIXELS "), reply.take(120))
+                assertContentEquals(expected, hex(reply.removePrefix("PIXELS ")), "live lens $lens frame $id")
+            }
+        }
+        compare(100, 0x70.toByte(), 1)
+        compare(101, 0xf0.toByte(), 2)
+        val stats = request("STATS")
+        assertTrue(stats.startsWith("OK ") && stats.contains("\"nacks\":0"), stats)
+        assertTrue(s.link.cfwMessages().size >= 2, "expected production display writes")
+        assertTrue(s.listener.finished.contains("2:sent"), s.listener.finished.toString())
+    } finally { s.core.close() }
 }
