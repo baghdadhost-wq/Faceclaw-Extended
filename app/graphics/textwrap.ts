@@ -1,3 +1,5 @@
+import { isCombiningMark } from "../util/unicode-marks";
+
 /**
  * What wrapping and truncation need from a font. BdfFont and TtfFont both
  * satisfy it structurally: getGlyph feeds per-codepoint advances for wrap
@@ -140,7 +142,7 @@ function measureOffsets(font: WrapFont, text: string): Map<number, number> {
     while (i < text.length) {
       const next = text.codePointAt(i)!;
       const mark = String.fromCodePoint(next);
-      if (!/\p{M}/u.test(mark)) break;
+      if (!isCombiningMark(next)) break;
       total += font.getGlyph(next)?.dwidthX ?? 0;
       i += mark.length;
     }

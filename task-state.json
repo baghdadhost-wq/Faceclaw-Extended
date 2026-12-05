@@ -5,7 +5,7 @@
   "simulator": {
     "repository": "baghdadhost-wq/G2-Virtual-Lab",
     "revision": "a42b4f731425508443cc77158461e3ac70a113d8",
-    "compatibilityRevision": "15ca284458a8911a11af4916f986601221c1db85"
+    "compatibilityRevision": "6c9f786268d3aff1a355b504e04f66e7f59ff1e4"
   },
   "tasks": [
     {
@@ -51,13 +51,12 @@
       ],
       "status": "in_progress",
       "evidence": {
-        "run": 47505675710,
-        "job": 145629278073,
+        "run": 47507066823,
+        "job": 145633692084,
         "xcode26SDK": "passed",
-        "nativeFramework": "passed",
-        "nativeHeader": "passed",
-        "deviceBuild": "failed",
-        "reason": "SystemLanguageModel contextSize/tokenCount require iOS 26.4 SDK"
+        "hostRegression": "failed",
+        "deviceBuild": "skipped",
+        "reason": "Unicode property escape guard"
       }
     },
     {
@@ -84,8 +83,8 @@
       ],
       "status": "in_progress",
       "evidence": {
-        "run": 47506171928,
-        "result": "TypeScript TS2769 compilation failure; reduce<number> fix applied; added cluster wrap contract, verification pending"
+        "previousRun": 47507066935,
+        "result": "ICU-less property escape regression diagnosed; Unicode 16 mark table and new lab contract implemented; CI pending"
       }
     },
     {

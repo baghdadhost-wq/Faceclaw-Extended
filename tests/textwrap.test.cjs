@@ -44,3 +44,18 @@ test('zero-advance Arabic marks stay with their base', () => {
     getGlyph: cp => ({dwidthX: /\p{M}/u.test(String.fromCodePoint(cp)) ? 0 : 1}) };
   assert.deepEqual(wrapText(font, 'بَتِم', 2), ['بَتِ', 'م']);
 });
+
+const { isCombiningMark } = require('../.test-build/app/util/unicode-marks.js');
+test('Unicode 16 mark table has 2501 codepoints and preserves non-Arabic marks', () => {
+  let count = 0;
+  for (let cp = 0; cp <= 0x10ffff; cp++) {
+    const mark = isCombiningMark(cp);
+    if (mark) count++;
+    if (process.versions.unicode === '16.0') assert.equal(mark, /\p{M}/u.test(String.fromCodePoint(cp)), cp.toString(16));
+  }
+  assert.equal(count, 2501);
+  for (const text of ['ب\u08e3', 'ש\u05b8', 'का', 'A\u{1d165}', 'A\u{e0100}']) {
+    assert.deepEqual(wrapText(mono, text + 'B', 1), [text, 'B']);
+  }
+  for (const cp of [0, 0x61, 0x640, 0x1f600, -1, NaN, Infinity]) assert.equal(isCombiningMark(cp), false);
+});
