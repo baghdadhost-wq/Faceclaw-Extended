@@ -27,9 +27,49 @@ class CrossLabWireTest {
                 assertEquals(stream, raw.first()[2].toInt() and 255)
                 """{"mask":$mask,"mtu":$mtu,"stream":$stream,"body":"${body.hex()}","raw":${packetsJson(raw)},"compressed":${packetsJson(compressed)}}"""
             }
-            writeRecordingFixture("cross-wire.json", """{"schema":"faceclaw-cross-wire/1","records":[${records.joinToString(",")}]}""")
+            writeRecordingFixture("cross-wire.json", """{"schema":"faceclaw-cross-wire/1","records":[${records.joinToString(",")}],"ackPolicy":${ackPolicyJson()}}""")
         } finally {
             transport.close()
         }
+    }
+
+    /** Outcomes from production companion policy, not a second implementation. */
+    private fun ackPolicyJson(): String {
+        fun message(sid: Int, size: Int, stream: Int = 71) =
+            OutboundMessage("test", "cross-lab", sid, 0, stream, ByteArray(size) { 28 }, 3500, 0, true)
+
+        val deadlines = listOf(
+            Triple(1000L, 1000L, 0L),
+            Triple(1000L, 1000L, 2500L),
+            Triple(1000L, 6200L, 2500L),
+            Triple(1000L, 1000L, 900L),
+        ).joinToString(",") { (sent, write, ack) ->
+            "[$sent,$write,$ack,${CfwMessageWindow.ackDeadline(sent, write, ack)}]"
+        }
+        fun admission(count: Int, stock: Boolean, sid: Int, size: Int): String {
+            val flight = List(count) { i -> message(if (stock && i == 0) 1 else CfwTransport.SID, 1) }
+            return "[$count,$stock,$sid,$size,${CfwMessageWindow.admitsSmallMessage(flight, message(sid, size))}]"
+        }
+        val admission = listOf(
+            admission(3, false, 240, 512), admission(7, false, 240, 512),
+            admission(8, false, 240, 512), admission(3, false, 240, 513),
+            admission(3, true, 240, 512), admission(3, false, 1, 1),
+        ).joinToString(",")
+        fun attempt(required: Int): String {
+            val msg = message(CfwTransport.SID, 1)
+            msg.cfwRequiredLenses = required
+            val crc = msg.cfwChecksum
+            fun ack(lens: Int, stream: Int = 71, id: Int = 0, size: Int = 1, checksum: Int = crc, nack: Boolean = false) =
+                CfwTransport.Ack(nack, stream, id, lens, size, checksum)
+            val events = if (required == 3) listOf(
+                ack(1, stream = 70), ack(1, id = 1), ack(1, size = 2), ack(1, checksum = 0),
+                ack(2), ack(2), ack(1), ack(1, size = 0, checksum = 0, nack = true), ack(2),
+            ) else listOf(ack(2))
+            val steps = events.joinToString(",") { event ->
+                "[${event.streamId},${event.messageId},${event.lens},${event.size},${event.checksum},${event.nack},${msg.acceptCfwAck(event)},${msg.cfwAckLenses},${msg.cfwRetryPending},${msg.isCfwAcked}]"
+            }
+            return """{"required":$required,"stream":71,"size":1,"checksum":$crc,"steps":[$steps]}"""
+        }
+        return """{"schema":"faceclaw-ack-policy/1","deadlines":[$deadlines],"admission":[$admission],"attempts":[${attempt(3)},${attempt(2)}]}"""
     }
 }

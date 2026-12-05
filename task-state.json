@@ -5,7 +5,7 @@
   "simulator": {
     "repository": "baghdadhost-wq/G2-Virtual-Lab",
     "revision": "a42b4f731425508443cc77158461e3ac70a113d8",
-    "compatibilityRevision": "2fe5843bcc1f6456000e51960348b88363fadad5"
+    "compatibilityRevision": "7d0d771cf4c48438b0606c962ac67d0c5e7d9423"
   },
   "tasks": [
     {
@@ -132,8 +132,11 @@
       "status": "in_progress",
       "evidence": {
         "revision": "caa43939ef77a3524d04cfee1508a14eac9371df",
-        "scope": "source investigation only: CfwTransport/OutboundMessage/CfwMessageWindow/GlassesSessionSend/Core/DeviceInfoProbeFlow; no physical acceptance",
-        "note": "Existing CFW stream ID, messageId=0; relay ingress address is not necessarily lens bit; normal global window 3, small private messages up to 8, progress-based deadlines and ordered replay. Lab independent model intentionally differs; do not enable per-eye controls until matching policy and capability checks verified."
+        "scope": "production policy differential fixture authored: actual CfwMessageWindow and OutboundMessage outcomes; no ingress relay or hardware proof",
+        "note": "Existing CFW stream ID, messageId=0; relay ingress address is not necessarily lens bit; normal global window 3, small private messages up to 8, progress-based deadlines and ordered replay. Lab independent model intentionally differs; do not enable per-eye controls until matching policy and capability checks verified.",
+        "labRevision": "7d0d771cf4c48438b0606c962ac67d0c5e7d9423",
+        "fixture": "CrossLabWireTest.kt, cross-wire.json ackPolicy",
+        "next": "fresh Kotlin CI comparison, then separate ingress/ordered replay and capability audit"
       }
     },
     {
