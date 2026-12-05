@@ -48,6 +48,9 @@ jobs:
             cp "tests/kotlin/build/screen-recording-$name" "$RUNNER_TEMP/fresh-fixtures/$name"
           done
           test -s tests/kotlin/build/screen-recording-cross-wire.json
+          npx --no-install tsc -p tests/tsconfig.json
+          export FACECLAW_RTL_MODULE="$GITHUB_WORKSPACE/.test-build/app/graphics/rtl-text.js"
+          test -f "$FACECLAW_RTL_MODULE"
           node "$RUNNER_TEMP/g2-virtual-lab/cross-check.cjs" "$GITHUB_WORKSPACE" "$GITHUB_SHA" "$RUNNER_TEMP/fresh-fixtures" "$GITHUB_WORKSPACE/tests/kotlin/build/screen-recording-cross-wire.json"
 
   # The stats.faceclaw.org server: typecheck, and the tests including the

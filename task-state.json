@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": "1.7-alpha",
+  "version": "1.8-alpha",
   "upstream": "9d8d25092fed24c700c5b55da09f3251a8a2090e",
   "simulator": {
     "repository": "baghdadhost-wq/G2-Virtual-Lab",
     "revision": "a42b4f731425508443cc77158461e3ac70a113d8",
-    "compatibilityRevision": "be4fb8fe0623d082ba9934675fa2d3b13cdc6fb8"
+    "compatibilityRevision": "9d51939124668383377329ba04c74c8298cb5e32"
   },
   "tasks": [
     {
@@ -81,7 +81,7 @@
       "depends": [
         "F002"
       ],
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "F007",
@@ -163,7 +163,7 @@
       "depends": [
         "F002"
       ],
-      "status": "in_progress",
+      "status": "verified",
       "peerRevision": "be4fb8fe0623d082ba9934675fa2d3b13cdc6fb8",
       "evidence": {
         "lab": {
@@ -174,9 +174,19 @@
           "failed": 0,
           "skipped": 1,
           "scope": "committed recordings and constants; fresh wire vectors skipped"
+        },
+        "fresh": {
+          "run": 47505575193,
+          "job": 145628962982,
+          "revision": "651db0e13239c04e5e3e8606ef9a3164b395a203",
+          "peerRevision": "be4fb8fe0623d082ba9934675fa2d3b13cdc6fb8",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "wireVectors": 8
         }
       }
     }
   ],
-  "notes": "F002 verified. Lab peer comparison passed 5 with 1 intentionally skipped fresh-wire case. Fresh Kotlin integration in progress. iOS Xcode 26.3 and native framework passed; Python header test import failure fixed, next native build pending."
+  "notes": "F016 verified first fresh Kotlin wire/recording comparison 6/6. Arabic improvement preserves nonspacing mark clusters and avoids argument limits. Independent lab order contract at 9d51939124668383377329ba04c74c8298cb5e32; compiled peer comparison pending. Actual glyph positioning, line wrapping, font coverage, real optical legibility and iOS build remain unverified."
 }

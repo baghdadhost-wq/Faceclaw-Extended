@@ -111,6 +111,15 @@ function joinsBackward(cp: number): boolean {
   return cp !== HAMZA && ARABIC_FORMS.has(cp);
 }
 
+/** Avoid engine argument limits when a long script or document is displayed. */
+function fromCodePoints(cps: readonly number[]): string {
+  const chunks: string[] = [];
+  for (let i = 0; i < cps.length; i += 4096) {
+    chunks.push(String.fromCodePoint(...cps.slice(i, i + 4096)));
+  }
+  return chunks.join("");
+}
+
 function toCodePoints(text: string): number[] {
   const cps: number[] = [];
   for (const char of text) cps.push(char.codePointAt(0)!);
@@ -169,7 +178,7 @@ export function shapeArabic(text: string): string {
     else if (joinsNext) form = FORM_INITIAL;
     out.push(forms[form] ?? forms[FORM_ISOLATED]);
   }
-  return String.fromCodePoint(...out);
+  return fromCodePoints(out);
 }
 
 type BidiClass = "L" | "R" | "AL" | "EN" | "AN" | "ES" | "ET" | "CS" | "NSM" | "WS" | "ON";
@@ -306,15 +315,37 @@ export function toVisualOrder(line: string, direction: "ltr" | "rtl" = paragraph
   const glyphs = cps.map((cp, i) => (levels[i]! % 2 === 1 ? MIRRORED.get(cp) ?? cp : cp));
   // L2: reverse every run at or above each level, from the highest down to the lowest odd level.
   const order = glyphs.map((_, i) => i);
-  const maxLevel = Math.max(...levels);
+  const maxLevel = levels.reduce((max, level) => Math.max(max, level), 0);
   for (let level = maxLevel; level >= 1; level--) {
     for (let i = 0; i < n; i++) {
       if (levels[order[i]!]! < level) continue;
       let end = i;
       while (end < n && levels[order[end]!]! >= level) end++;
-      order.splice(i, end - i, ...order.slice(i, end).reverse());
+      for (let left = i, right = end - 1; left < right; left++, right--) {
+        const tmp = order[left]!;
+        order[left] = order[right]!;
+        order[right] = tmp;
+      }
       i = end - 1;
     }
   }
-  return String.fromCodePoint(...order.map((i) => glyphs[i]!));
+  // L3: preserve the logical order of nonspacing marks relative to their
+  // base after reversing a RTL run. The renderer receives base then marks.
+  // This does not position accents; glyph metrics/mark placement are separate.
+  const leaders: number[] = [];
+  const ends: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const leader = i > 0 && bidiClass(cps[i]!) === "NSM" ? leaders[i - 1]! : i;
+    leaders.push(leader);
+    ends[leader] = i + 1;
+  }
+  const emitted = new Set<number>();
+  const visual: number[] = [];
+  for (const i of order) {
+    const leader = leaders[i]!;
+    if (emitted.has(leader)) continue;
+    emitted.add(leader);
+    for (let j = leader; j < ends[leader]!; j++) visual.push(glyphs[j]!);
+  }
+  return fromCodePoints(visual);
 }

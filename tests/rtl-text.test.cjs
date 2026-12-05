@@ -102,3 +102,22 @@ test('lines that need no direction mark are left alone', () => {
   assert.equal(withParagraphDirection('', 'rtl'), '');
   assert.equal(stripDirectionMarks('plain text'), 'plain text');
 });
+
+test('Arabic visual clusters keep fatha and shadda after their base', () => {
+  assert.deepEqual(hex(toVisualOrder(shapeArabic('بَب'))), ['fe90','fe91','064e']);
+  assert.deepEqual(hex(toVisualOrder(shapeArabic('ب\u064e\u0651ت'))), ['fe96','fe91','064e','0651']);
+  assert.deepEqual(hex(toVisualOrder(shapeArabic('سَلَام'))), ['fee1','fefc','064e','feb3','064e']);
+});
+test('Arabic and Western digits retain reading order', () => {
+  assert.equal(toVisualOrder(shapeArabic('ابج 123')), '123 \ufe9e\ufe91\ufe8d');
+  assert.equal(toVisualOrder(shapeArabic('ابج ١٢٣')), '١٢٣ \ufe9e\ufe91\ufe8d');
+});
+test('long Arabic scripts avoid variadic argument limits', () => {
+  const text = 'ب'.repeat(150000);
+  const shaped = shapeArabic(text);
+  assert.equal(shaped.length, text.length);
+  const visual = toVisualOrder(shaped);
+  assert.equal(visual.length, text.length);
+  assert.equal(visual.codePointAt(0), 0xfe90);
+  assert.equal(visual.codePointAt(visual.length - 1), 0xfe91);
+});
