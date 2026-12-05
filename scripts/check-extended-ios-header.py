@@ -9,7 +9,9 @@ def check(text):
     if not match:
         raise ValueError("IosTextureFrame interface missing")
     for name in ("pixels", "width", "height"):
-        if not re.search(r"@property\b[^;]*\b" + name + r"\s*;", match.group()):
+        declarations = re.findall(r"@property\b[^;]*;", match.group())
+        # Kotlin/Native appends swift_name attributes to exported declarations.
+        if not any(re.search(r"\b" + name + r"\s*;", re.sub(r"__attribute__.*$", ";", d, flags=re.S)) for d in declarations):
             raise ValueError("IosTextureFrame property missing: " + name)
 
 if __name__ == "__main__":

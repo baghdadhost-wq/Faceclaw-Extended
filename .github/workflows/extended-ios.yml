@@ -66,7 +66,8 @@ jobs:
         run: npm run native:ios
       - name: Validate exported native snapshot API
         run: |
-          header="$(find native/kotlin/plugin/platforms/ios/FaceclawKit.xcframework -path '*/Headers/FaceclawKit.h' -print -quit)"
+          python3 scripts/test-extended-ios-header.py
+          header="$(find -L native/kotlin/plugin/platforms/ios/FaceclawKit.xcframework -path '*/Headers/FaceclawKit.h' -print -quit)"
           test -n "$header"
           python3 scripts/check-extended-ios-header.py "$header"
       - name: Prepare NativeScript project
