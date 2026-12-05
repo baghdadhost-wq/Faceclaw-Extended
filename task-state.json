@@ -11,7 +11,7 @@
       "id": "F001",
       "title": "Migrate overlay to independent fork",
       "depends": [],
-      "status": "implemented"
+      "status": "verified"
     },
     {
       "id": "F002",
@@ -19,7 +19,16 @@
       "depends": [
         "F001"
       ],
-      "status": "implemented"
+      "status": "in_progress",
+      "evidence": {
+        "run": 47502708911,
+        "job": 145620090213,
+        "tests": 1535,
+        "passed": 1531,
+        "failed": 0,
+        "skipped": 4,
+        "scope": "npm test; Kotlin host regression pending"
+      }
     },
     {
       "id": "F003",
@@ -120,5 +129,5 @@
       "status": "blocked"
     }
   ],
-  "notes": "Prior overlay 11 new cases passed; 11 original tests failed due to missing import in fixture. Current fork CI unverified. No physical hardware."
+  "notes": "Migrated overlay and fixed all eleven previous host regressions. npm test passed; Kotlin host and native iOS qualification pending. Initial iOS inventory failed missing Go; provisioned Go from go.mod; retry 47502788622."
 }
