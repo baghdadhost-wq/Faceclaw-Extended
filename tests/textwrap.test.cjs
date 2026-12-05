@@ -45,7 +45,7 @@ test('zero-advance Arabic marks stay with their base', () => {
   assert.deepEqual(wrapText(font, 'بَتِم', 2), ['بَتِ', 'م']);
 });
 
-const { isCombiningMark } = require('../.test-build/app/util/unicode-marks.js');
+const { isCombiningMark } = require('../.test-build/app/graphics/textwrap.js');
 test('Unicode 16 mark table has 2501 codepoints and preserves non-Arabic marks', () => {
   let count = 0;
   for (let cp = 0; cp <= 0x10ffff; cp++) {

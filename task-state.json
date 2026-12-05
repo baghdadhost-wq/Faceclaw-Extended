@@ -83,8 +83,9 @@
       ],
       "status": "in_progress",
       "evidence": {
-        "previousRun": 47507066935,
-        "result": "ICU-less property escape regression diagnosed; Unicode 16 mark table and new lab contract implemented; CI pending"
+        "previousRun": 47508265977,
+        "previousJob": 145637414880,
+        "result": "17 harness regressions from added import; moved identical classifier into dependency-free textwrap; retry pending"
       }
     },
     {

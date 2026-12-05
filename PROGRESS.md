@@ -26,3 +26,5 @@
 - User deferred two-phone remote G2 emulator until core project completion; no implementation now.
 
 H002: replaced the ICU-dependent Mark property escape with Unicode 16.0 numeric range lookup (321 ranges / 2501 codepoints, including supplementary marks). Host-side table fingerprint/count and positive classification checked; added exhaustive Unicode-16 host comparison and multilingual wrapping regression. Pinned new independent lab contract 6c9f786268d3aff1a355b504e04f66e7f59ff1e4. H003: previous Gradle job 145633692666 could not resolve Kotlin 2.4.20; preserve version and retry on new push. iOS job 145633692084 selected Xcode 26.4.1 but stopped before native build; no IPA. Full tests and fresh peer comparison pending.
+
+Follow-up: host job 145637414880 in run 47508265977 failed 17 existing VM-loader fixtures because the new textwrap import was not supplied by isolated harnesses. Keep the reviewed Unicode mark table and classifier inside dependency-free textwrap.ts; retain all assertions and existing harnesses. Generator unchanged. Retry full CI, do not claim verified yet.
