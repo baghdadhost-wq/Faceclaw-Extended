@@ -33,3 +33,14 @@ test('wrapping still breaks after slashes and hyphens', () => {
     ['URI: http://', '127.0.0.1:43823/', 'spotify-callback'],
   );
 });
+
+test('Arabic combining marks stay with their base at forced line breaks', () => {
+  assert.deepEqual(wrapText(mono, 'بَب', 1), ['بَ', 'ب']);
+  assert.deepEqual(wrapText(mono, 'بَّت', 2), ['بَّ', 'ت']);
+  assert.deepEqual(wrapText(mono, 'بَب', 1, { breakLongWords: true }), ['بَ', 'ب']);
+});
+test('zero-advance Arabic marks stay with their base', () => {
+  const font = { measureText: s => [...s].filter(c => !/\p{M}/u.test(c)).length,
+    getGlyph: cp => ({dwidthX: /\p{M}/u.test(String.fromCodePoint(cp)) ? 0 : 1}) };
+  assert.deepEqual(wrapText(font, 'بَتِم', 2), ['بَتِ', 'م']);
+});

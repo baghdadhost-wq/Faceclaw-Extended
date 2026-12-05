@@ -85,7 +85,7 @@ function wrapParagraph(font: WrapFont, paragraph: string, targetWidth: number, o
   }
 
   const widths = measureOffsets(font, paragraph);
-  const wrapOffsets = findWrapOpportunities(paragraph);
+  const wrapOffsets = findWrapOpportunities(paragraph).filter((offset) => widths.has(offset));
   if (wrapOffsets[wrapOffsets.length - 1] !== paragraph.length) {
     wrapOffsets.push(paragraph.length);
   }
@@ -135,6 +135,15 @@ function measureOffsets(font: WrapFont, text: string): Map<number, number> {
     const char = String.fromCodePoint(codePoint);
     i += char.length;
     total += font.getGlyph(codePoint)?.dwidthX ?? 0;
+    // Keep a base and its following Unicode combining marks together even
+    // when the cluster is wider than the line. Widths still use font metrics.
+    while (i < text.length) {
+      const next = text.codePointAt(i)!;
+      const mark = String.fromCodePoint(next);
+      if (!/\p{M}/u.test(mark)) break;
+      total += font.getGlyph(next)?.dwidthX ?? 0;
+      i += mark.length;
+    }
     widths.set(i, total);
   }
   return widths;

@@ -15,7 +15,7 @@ permissions:
   contents: read
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       IOS_BUNDLE_ID: com.faceclaw.extended
@@ -38,16 +38,16 @@ jobs:
       - name: Ensure CocoaPods is available
         run: |
           if ! command -v pod >/dev/null 2>&1; then brew install cocoapods; fi
-      - name: Select Xcode 26.3 with iOS 26 SDK
+      - name: Select Xcode 26.4.1 with iOS 26.4 SDK
         shell: bash
         run: |
           set -euo pipefail
-          developer=/Applications/Xcode_26.3.app/Contents/Developer
+          developer=/Applications/Xcode_26.4.1.app/Contents/Developer
           test -d "$developer"
           sudo xcode-select --switch "$developer"
           xcodebuild -version
           sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
-          [[ "$sdk" == 26.* ]]
+          [[ "$sdk" == 26.4* ]]
           echo "DEVELOPER_DIR=$developer" >> "$GITHUB_ENV"
       - name: Toolchain inventory
         run: |

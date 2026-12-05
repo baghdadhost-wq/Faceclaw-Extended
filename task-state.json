@@ -5,7 +5,7 @@
   "simulator": {
     "repository": "baghdadhost-wq/G2-Virtual-Lab",
     "revision": "a42b4f731425508443cc77158461e3ac70a113d8",
-    "compatibilityRevision": "9d51939124668383377329ba04c74c8298cb5e32"
+    "compatibilityRevision": "15ca284458a8911a11af4916f986601221c1db85"
   },
   "tasks": [
     {
@@ -51,12 +51,13 @@
       ],
       "status": "in_progress",
       "evidence": {
-        "run": 47504986331,
-        "job": 145627126073,
+        "run": 47505675710,
+        "job": 145629278073,
         "xcode26SDK": "passed",
         "nativeFramework": "passed",
-        "preflight": "failed",
-        "reason": "Python SourceFileLoader.load_module removed; replaced with run_path"
+        "nativeHeader": "passed",
+        "deviceBuild": "failed",
+        "reason": "SystemLanguageModel contextSize/tokenCount require iOS 26.4 SDK"
       }
     },
     {
@@ -81,7 +82,11 @@
       "depends": [
         "F002"
       ],
-      "status": "in_progress"
+      "status": "in_progress",
+      "evidence": {
+        "run": 47506171928,
+        "result": "TypeScript TS2769 compilation failure; reduce<number> fix applied; added cluster wrap contract, verification pending"
+      }
     },
     {
       "id": "F007",
@@ -188,5 +193,5 @@
       }
     }
   ],
-  "notes": "F016 verified first fresh Kotlin wire/recording comparison 6/6. Arabic improvement preserves nonspacing mark clusters and avoids argument limits. Independent lab order contract at 9d51939124668383377329ba04c74c8298cb5e32; compiled peer comparison pending. Actual glyph positioning, line wrapping, font coverage, real optical legibility and iOS build remain unverified."
+  "notes": "iOS move to macos-26/Xcode 26.4.1 (SDK 26.4), keep deployment target and Apple Intelligence. Correct TypeScript reduce inference, cluster-safe wrapping. Two-phone remote emulator deferred until core development complete."
 }

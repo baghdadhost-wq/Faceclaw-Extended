@@ -315,7 +315,7 @@ export function toVisualOrder(line: string, direction: "ltr" | "rtl" = paragraph
   const glyphs = cps.map((cp, i) => (levels[i]! % 2 === 1 ? MIRRORED.get(cp) ?? cp : cp));
   // L2: reverse every run at or above each level, from the highest down to the lowest odd level.
   const order = glyphs.map((_, i) => i);
-  const maxLevel = levels.reduce((max, level) => Math.max(max, level), 0);
+  const maxLevel = levels.reduce<number>((max, level) => Math.max(max, level), 0);
   for (let level = maxLevel; level >= 1; level--) {
     for (let i = 0; i < n; i++) {
       if (levels[order[i]!]! < level) continue;
