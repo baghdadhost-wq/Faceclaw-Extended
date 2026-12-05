@@ -5,7 +5,7 @@
   "simulator": {
     "repository": "baghdadhost-wq/G2-Virtual-Lab",
     "revision": "a42b4f731425508443cc77158461e3ac70a113d8",
-    "compatibilityRevision": "6c9f786268d3aff1a355b504e04f66e7f59ff1e4"
+    "compatibilityRevision": "c2f29e4c891f44a97ebc50173c0456e9055e2d05"
   },
   "tasks": [
     {
@@ -51,12 +51,12 @@
       ],
       "status": "in_progress",
       "evidence": {
-        "run": 47507066823,
-        "job": 145633692084,
+        "run": 47508461056,
+        "job": 145638018932,
+        "revision": "6c132caab013cb3683a8e577b4437b50603e58b2",
         "xcode26SDK": "passed",
-        "hostRegression": "failed",
-        "deviceBuild": "skipped",
-        "reason": "Unicode property escape guard"
+        "hostRegression": "passed",
+        "nativeFramework": "in_progress"
       }
     },
     {
@@ -83,9 +83,18 @@
       ],
       "status": "in_progress",
       "evidence": {
-        "previousRun": 47508265977,
-        "previousJob": 145637414880,
-        "result": "17 harness regressions from added import; moved identical classifier into dependency-free textwrap; retry pending"
+        "run": 47508461054,
+        "job": 145638019068,
+        "revision": "6c132caab013cb3683a8e577b4437b50603e58b2",
+        "js": {
+          "tests": 1541,
+          "passed": 1537,
+          "failed": 0,
+          "skipped": 4
+        },
+        "headerTests": 3,
+        "unicodeGuard": "passed",
+        "scope": "Host regression verified; real font coverage/contextual shaping still pending"
       }
     },
     {
@@ -160,7 +169,13 @@
       "depends": [
         "F001"
       ],
-      "status": "pending"
+      "status": "in_progress",
+      "evidence": {
+        "previousRun": 47507066935,
+        "reported": 20,
+        "critical": 1,
+        "next": "Collect full and production lockfile advisory JSON; assess dependency path and runtime reachability"
+      }
     },
     {
       "id": "F016",

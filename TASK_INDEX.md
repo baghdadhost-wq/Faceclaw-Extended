@@ -18,5 +18,5 @@ Status: implemented means code present, not verified; blocked means external pre
 | F012 | Native app runtime feasibility and bounded lifecycle | F009 | pending |
 | F013 | Capture/audio/RPC extensions with privacy controls | F002 | pending |
 | F014 | Physical acceptance and verified stock recovery | F005, F009 | blocked |
-| F015 | Audit dependency vulnerabilities and mitigate verified runtime risk before release | F001 | pending |
+| F015 | Audit dependency vulnerabilities and mitigate verified runtime risk before release | F001 | in_progress |
 | F016 | Cross-repository compatibility using fresh Kotlin recordings and transport packets | F002 | verified |
